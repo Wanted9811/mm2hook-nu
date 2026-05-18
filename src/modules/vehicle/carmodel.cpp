@@ -1422,32 +1422,8 @@ namespace MM2
 
         //draw rlight
         modStatic* rlight = lightDamage != nullptr ? lightDamage->GetLightModel(mmLightDamage::RLIGHT) : this->GetGeomEntry(this->GetGeomId("rlight"));
-        if (MM1StyleTransmission)
-        {
-            auto throttle = carSim->GetEngine()->GetThrottleInput();
-            auto speedMPH = carSim->GetSpeedMPH();
-            auto transmission = carSim->GetTransmission();
-
-            if (rlight != nullptr && gear == 0)
-            {
-                if (transmission->IsAuto())
-                {
-                    if (throttle > 0.f || speedMPH >= 1.f)
-                        rlight->Draw(shaders);
-                }
-                else
-                {
-                    rlight->Draw(shaders);
-                }
-            }
-        }
-        else
-        {
-            if (rlight != nullptr && gear == 0)
-            {
-                rlight->Draw(shaders);
-            }
-        }
+        if (rlight != nullptr && gear == 0)
+            rlight->Draw(shaders);
 
         //Draw siren and headlights
         modStatic* hlight = lightDamage != nullptr ? lightDamage->GetLightModel(mmLightDamage::HLIGHT) : this->GetGeomEntry(this->GetGeomId("hlight"));
