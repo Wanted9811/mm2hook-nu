@@ -51,13 +51,6 @@ public:
     static void Install();
 };
 
-class mmGearIndicatorHandler
-{
-public:
-    void Draw();
-    static void Install();
-};
-
 class BugfixPatchHandler {
 public:
     static void Install();
