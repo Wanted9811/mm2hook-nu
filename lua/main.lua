@@ -92,6 +92,38 @@ function onReset()
   modsystem.callHook("onReset")
 end
 
+function onAddGeometry(instance, basename, pkgGeomName)
+  modsystem.callHook("onAddGeometry", instance, basename, pkgGeomName)
+end
+
+function onBreakElectrics(instance, impactPosition, damageRadius)
+  modsystem.callHook("onBreakElectrics", instance, impactPosition, damageRadius)
+end
+
+function onInitInstance(instance, basename)
+  modsystem.callHook("onInitInstance", instance, basename)
+end
+
+function onClearDamage(instance)
+  modsystem.callHook("onClearDamage", instance)
+end
+
+function onDraw(instance, lod)
+  modsystem.callHook("onDraw", instance, lod)
+end
+
+function onDrawShadow(instance, shadowMatrix, intensity)
+  modsystem.callHook("onDrawShadow", instance, shadowMatrix, intensity)
+end
+
+function onDrawGlow(instance)
+  modsystem.callHook("onDrawGlow", instance)
+end
+
+function onDrawReflected(instance, intensity)
+  modsystem.callHook("onDrawReflected", instance, intensity)
+end
+
 function onRenderHudmap()
   modsystem.callHook("onRenderHudmap")
 end
