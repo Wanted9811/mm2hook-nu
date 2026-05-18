@@ -31,6 +31,7 @@ local launchPropSpeed = 25.0
 local launchPropBangerId = -1
 local launchPropGeomId = -1
 local lastHornState = false
+local postalCheatStatus = false
 
 local function onModLoaded()
   -- get launch prop from config
@@ -41,14 +42,14 @@ end
 local function initLaunchProp()
   -- check if already initialized
   if launchPropGeomId >= 0 or launchPropBangerId >= 0 then return end
-  
+
   -- create a temp banger to ensure the banger data 
   -- and geometry is loaded
   local tempBanger = dgUnhitBangerInstance.RequestBanger(launchProp, true)
   tempBanger:Init(launchProp, Matrix34(), 0)
   lvlLevel.Singleton:MoveToRoom(tempBanger, 0)
-  
-  --
+
+  -- store launch prop data
   launchPropGeomId = tempBanger.GeomIndex
   launchPropBangerId = tempBanger.BangerType
 end
@@ -59,6 +60,7 @@ local function onChatMessage(message)
   elseif message == "/fuzz" then
     HUD.Map.ShowAllCops = not HUD.Map.ShowAllCops
   elseif message == "/postal" then
+    postalCheatStatus = not postalCheatStatus
     initLaunchProp()
   elseif message == "/nodamage" then
     Player.Car.CarDamage.ImpactThreshold = math.huge
@@ -67,10 +69,10 @@ local function onChatMessage(message)
   elseif message == "/fly" then
     playerCanFly = not playerCanFly
   elseif message == "/puck" then
-    if vehWheel.WeatherFriction == 0.0 then 
-      vehWheel.WeatherFriction = restoreWeatherFriction 
+    if vehWheel.WeatherFriction == 0.0 then
+      vehWheel.WeatherFriction = restoreWeatherFriction
     else
-      vehWheel.WeatherFriction = 0.0 
+      vehWheel.WeatherFriction = 0.0
     end
   elseif message == "/bridge" then
     bridgeCheatStatus = not bridgeCheatStatus
@@ -94,10 +96,10 @@ end
 local function launchAProp()
     local carInst = Player.Car:GetInst()
     local carIcs = Player.Car:GetICS()
-    
+
     local matrix = Matrix34()
     matrix:Identity()
-    
+
     local camMatrix = gfxRenderState.CameraMatrix:ToMatrix34()
     local camPos = camMatrix:GetRow(3)
     local camFwd = camMatrix:GetRow(2)
@@ -106,10 +108,10 @@ local function launchAProp()
     local banger = dgBangerManager.Instance:GetBanger() -- Get a dgHitBangerInstance
     banger.GeomIndex = launchPropGeomId
     banger.BangerType = launchPropBangerId
+    banger.Variant = 0
     banger:SetMatrix(matrix)
-    banger:SetVariant(0)
     lvlLevel.Singleton:Reparent(banger)
-    
+
     local active = banger:AttachEntity() -- This asks dgBangerActiveManager to return us a dgBangerActive. The physics representation.
     if active then
       local carVel = carInst:GetVelocity()
@@ -134,10 +136,10 @@ local function onUpdate()
       ics.Velocity = ics.Velocity * 1.03
     end
   end
-  
+
   -- launch prop
   local hornState = Player.Car.Audio.HornPlaying
-  if lastHornState ~= hornState and hornState and launchPropBangerId >= 0 and launchPropGeomId >= 0 then
+  if postalCheatStatus and lastHornState ~= hornState and hornState and launchPropBangerId >= 0 and launchPropGeomId >= 0 then
     launchAProp()
   end
   lastHornState = hornState
