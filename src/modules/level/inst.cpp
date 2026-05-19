@@ -10,7 +10,7 @@
 using namespace MM2;
 
 static ConfigValue<int> cfgInstanceShadows("3DShadows", 0);
-static bool GeomExists;
+bool lvlInstance::GeomExists = false;
 
 extern class lvlFixedAny;
 extern class lvlFixedRotY;

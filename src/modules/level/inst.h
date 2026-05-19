@@ -22,6 +22,8 @@ namespace MM2
     class lvlInstance
     {
     public:
+        static bool GeomExists;
+    public:
         // Instance flags
         static const int INST_ACTIVE = 1 << 0;
         static const int INST_BANGER = 1 << 1;
