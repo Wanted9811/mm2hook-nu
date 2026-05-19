@@ -103,6 +103,8 @@ void ltLight::BindLua(LuaState L) {
         //statics
         .addStaticVariable("PGC", &ltLight::PreventGeometryClipping)
         .addStaticProperty("GlowTexture", []() -> gfxTexture* { return ltLight::GlowTexture.get(); }, [](gfxTexture* texture) { ltLight::GlowTexture.set(texture); })
+        .addStaticProperty("GlowIntensity", []() -> float { return ltLight::GlowIntensity.get(); }, [](float intensity) { ltLight::GlowIntensity.set(intensity); })
+        .addStaticProperty("GlowScale", []() -> float { return ltLight::GlowScale.get(); }, [](float scale) { ltLight::GlowScale.set(scale); })
 
         .addStaticFunction("ShutdownLights", &ShutdownLights)
         .addStaticFunction("DrawGlowBegin", &DrawGlowBegin)
