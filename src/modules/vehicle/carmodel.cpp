@@ -113,13 +113,6 @@ namespace MM2
 		return this->headlightPositions[index];
 	}
 
-	bool vehCarModel::GetHeadlightElectric(int index)
-    {
-        if (this->headlightElectrics == nullptr)
-            return false;
-        return this->headlightElectrics[index];
-	}
-
     int vehCarModel::GetWheelBrokenStatus() const
     {
         return this->wheelBrokenStatus;
@@ -362,7 +355,7 @@ namespace MM2
         if (sirenGeom != nullptr)
         {
             auto siren = this->car->GetSiren();
-            Matrix34 outMatrix;
+            Matrix34 outMatrix = Matrix34::I;
 
             GetPivot(outMatrix, basename, mtxName);
             this->GetSurfaceColor(sirenGeom, outColor);
@@ -390,9 +383,6 @@ namespace MM2
     {
         Matrix34 outMatrix = Matrix34::I;
 
-        // load headlights
-        int headlightCount = this->GetGeomCount("headlight");
-
         if (this->headlights)
         {
             delete[] this->headlights;
@@ -403,16 +393,12 @@ namespace MM2
             delete[] this->headlightPositions;
             this->headlightPositions = nullptr;
 		}
-        if (this->headlightElectrics)
-        {
-            delete[] this->headlightElectrics;
-            this->headlightElectrics = nullptr;
-		}
+
+        int headlightCount = this->GetGeomCount("headlight");
         if (headlightCount > 0)
         {
             this->headlights = new ltLight[headlightCount];
             this->headlightPositions = new Vector3[headlightCount];
-			this->headlightElectrics = new bool[headlightCount];
 
             for (int i = 0; i < headlightCount; i++)
             {
@@ -422,11 +408,10 @@ namespace MM2
 					continue;
 
                 GetPivot(outMatrix, basename, headlight);
-                headlights[i].Color = Vector3(1.0f, 1.0f, 1.0f);
                 headlights[i].Type = 1;
                 headlights[i].SpotExponent = 3.0f;
                 this->GetSurfaceColor(headlightGeom, headlights[i].Color);
-                this->headlightPositions[i] = Vector3(outMatrix.m30, outMatrix.m31, outMatrix.m32);
+                this->headlightPositions[i] = outMatrix.GetRow(3);
             }
         }
     }
@@ -439,7 +424,7 @@ namespace MM2
         for (int i = 0; i < headlightCount; i++)
         {
             if ((this->headlightPositions[i] - localImpactPos).Mag2() < radius)
-                this->headlightElectrics[i] = false;
+                this->headlights[i].EnableElectric = false;
         }
 
         auto siren = this->car->GetSiren();
@@ -448,7 +433,7 @@ namespace MM2
             for (int i = 0; i < siren->GetLightCount(); i++)
             {
                 if ((siren->GetLightPosition(i) - localImpactPos).Mag2() < radius)
-                    siren->SetLightElectric(i, false);
+                    siren->GetLight(i)->EnableElectric = false;
             }
         }
 
@@ -475,7 +460,7 @@ namespace MM2
 		int headlightCount = this->GetGeomCount("headlight");
         for (int i = 0; i < headlightCount; i++)
         {
-			this->headlightElectrics[i] = true;
+			this->headlights[i].EnableElectric = true;
         }
 
         auto siren = this->car->GetSiren();
@@ -483,7 +468,7 @@ namespace MM2
         {
             for (int i = 0; i < siren->GetLightCount(); i++)
             {
-                siren->SetLightElectric(i, true);
+                siren->GetLight(i)->EnableElectric = true;
             }
         }
 
@@ -601,11 +586,11 @@ namespace MM2
                 this->headlights[i].Direction = Vector3(-carMatrix->m20, -carMatrix->m21, -carMatrix->m22);
             }
 
-            bool isHeadlightBroken = !(headlightElectrics[i]);
+            auto light = &this->headlights[i];
+            bool isHeadlightBroken = !(light->EnableElectric);
             if (isHeadlightBroken)
                 continue;
 
-            auto light = &this->headlights[i];
             auto lightPos = this->headlightPositions[i];
             auto carMatrix = &this->GetWorldMatrix();
 
@@ -1958,7 +1943,6 @@ namespace MM2
 
             .addFunction("GetHeadlight", &GetHeadlight)
             .addFunction("GetHeadlightPosition", &GetHeadlightPosition)
-            .addFunction("GetHeadlightElectric", &GetHeadlightElectric)
 
 
         .endClass();

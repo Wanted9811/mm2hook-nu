@@ -92,7 +92,6 @@ namespace MM2
         ltLight* headlights;
 		Vector3* headlightPositions; // This used to be an array of 2 positions, but the hook expands it to be as big as needed
         //EXTRA FIELDS. The hook expands on this class, this is only possible because it's only used like a pointer in the original MM code
-        bool* headlightElectrics;
         Vector3 fndr2offset;
         Vector3 fndr3offset;
         Vector3 fndr4offset;
@@ -115,7 +114,6 @@ namespace MM2
         int GetVariant() const;
         ltLight* GetHeadlight(int index);
         Vector3 GetHeadlightPosition(int index);
-		bool GetHeadlightElectric(int index);
         int GetWheelBrokenStatus() const;
         Vector3 GetTrailerHitchOffset() const;
         fxTexelDamage* GetTexelDamage();

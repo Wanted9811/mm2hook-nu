@@ -36,6 +36,9 @@ namespace MM2
         int ShadowMode;
         int unk_48;
     public:
+        //EXTRA FIELDS. The hook expands on this class, this is only possible because it's only used like a pointer in the original MM code
+        bool EnableElectric;
+    public:
         ANGEL_ALLOCATOR
 
         AGE_API ltLight();
@@ -72,7 +75,7 @@ namespace MM2
 
         static void BindLua(LuaState L);
     };
-    ASSERT_SIZEOF(ltLight, 0x4C);
+    ASSERT_SIZEOF(ltLight, 0x4C + 0x4); // Default size + EnableElectric field size
 
     // Lua initialization
 

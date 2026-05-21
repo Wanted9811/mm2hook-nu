@@ -14,7 +14,6 @@ vehSiren::vehSiren()
     this->LightPositions = nullptr;
     this->RotationRate = 2.5f;
     this->LensFlare = nullptr;
-    this->LightElectrics = nullptr;
     ltLight::GlowIntensity.set(0.6f);
 }
 
@@ -30,11 +29,6 @@ vehSiren::~vehSiren()
     {
         delete[] this->LightPositions;
         this->LightPositions = nullptr;
-    }
-    if (this->LightElectrics != nullptr)
-    {
-        delete[] this->LightElectrics;
-        this->LightElectrics = nullptr;
     }
     if (this->LensFlare != nullptr)
     {
@@ -84,20 +78,6 @@ void vehSiren::SetLightPosition(int index, Vector3& position)
     LightPositions[index] = position;
 }
 
-bool vehSiren::GetLightElectric(int index)
-{
-    if (index < 0 || index >= LightCount)
-        return false;
-    return LightElectrics[index];
-}
-
-void vehSiren::SetLightElectric(int index, bool state)
-{
-    if (index < 0 || index >= LightCount)
-        return;
-    LightElectrics[index] = state;
-}
-
 bool vehSiren::GetCustomGlowState() const
 {
     return CustomGlowState;
@@ -118,10 +98,6 @@ AGE_API void vehSiren::Init(int lightCount)
     if (this->LightPositions == nullptr)
     {
         this->LightPositions = new Vector3[lightCount];
-    }
-    if (this->LightElectrics == nullptr)
-    {
-        this->LightElectrics = new bool[lightCount];
     }
     if (this->LensFlare == nullptr)
     {
@@ -178,11 +154,12 @@ AGE_API void vehSiren::Draw(Matrix34 const& mtx)
     ltLight::DrawGlowBegin();
     for (int i = 0; i < this->LightCount; i++)
     {
-        bool isSirenLightBroken = !(LightElectrics[i]);
+        auto light = &this->Light[i];
+
+        bool isSirenLightBroken = !(light->EnableElectric);
         if (isSirenLightBroken)
             continue;
 
-        auto light = &this->Light[i];
         auto lightPos = this->LightPositions[i];
 
         light->Position = mtx.Transform(lightPos);
@@ -193,11 +170,12 @@ AGE_API void vehSiren::Draw(Matrix34 const& mtx)
     this->LensFlare->DrawBegin();
     for (int i = 0; i < this->LightCount; i++)
     {
-        bool isSirenLightBroken = !(LightElectrics[i]);
+        auto light = &this->Light[i];
+
+        bool isSirenLightBroken = !(light->EnableElectric);
         if (isSirenLightBroken)
             continue;
 
-        auto light = &this->Light[i];
         float intensity = light->ComputeIntensity(camPosition, 0.05f);
         this->LensFlare->Draw(light->Position, light->Color, intensity);
     }
@@ -217,8 +195,6 @@ void vehSiren::BindLua(LuaState L) {
         .addFunction("GetLight", &GetLight)
         .addFunction("GetLightPosition", &GetLightPosition)
         .addFunction("SetLightPosition", &SetLightPosition)
-        .addFunction("GetLightElectric", &GetLightElectric)
-        .addFunction("SetLightElectric", &SetLightElectric)
 
         //members
         .addFunction("Init", &Init)

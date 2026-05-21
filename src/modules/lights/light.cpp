@@ -99,6 +99,7 @@ void ltLight::BindLua(LuaState L) {
         .addVariable("ProjectionSize", &ltLight::ProjectionSize)
         .addVariable("EnableProjection", &ltLight::EnableProjection)
         .addVariable("ShadowMode", &ltLight::ShadowMode)
+        .addVariable("EnableElectric", &ltLight::EnableElectric)
 
         //statics
         .addStaticVariable("PGC", &ltLight::PreventGeometryClipping)
