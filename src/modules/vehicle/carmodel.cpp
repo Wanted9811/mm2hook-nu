@@ -195,28 +195,14 @@ namespace MM2
 
         Vector3 fndrOffsets[6] = { fndr0offset, fndr1offset, fndr2offset, fndr3offset, fndr4offset, fndr5offset };
 
-        if (num < 4)
-        {
-            Matrix34 whlMatrix = this->carSim->GetWheel(num)->GetMatrix();
-            fndrMatrix.SetRow(0, whlMatrix.GetRow(0));
+        Matrix34 whlMatrix = this->GetWheelMatrix(num);
+        fndrMatrix.SetRow(0, whlMatrix.GetRow(0));
 
-            fndrMatrix.m20 = fndrMatrix.m12 * fndrMatrix.m01 - fndrMatrix.m11 * fndrMatrix.m02;
-            fndrMatrix.m21 = fndrMatrix.m02 * fndrMatrix.m10 - fndrMatrix.m12 * fndrMatrix.m00;
-            fndrMatrix.m22 = fndrMatrix.m11 * fndrMatrix.m00 - fndrMatrix.m01 * fndrMatrix.m10;
+        fndrMatrix.m20 = fndrMatrix.m12 * fndrMatrix.m01 - fndrMatrix.m11 * fndrMatrix.m02;
+        fndrMatrix.m21 = fndrMatrix.m02 * fndrMatrix.m10 - fndrMatrix.m12 * fndrMatrix.m00;
+        fndrMatrix.m22 = fndrMatrix.m11 * fndrMatrix.m00 - fndrMatrix.m01 * fndrMatrix.m10;
 
-            fndrMatrix.SetRow(3, fndrMatrix.Transform3x3(fndrOffsets[num]) + whlMatrix.GetRow(3));
-        }
-        else
-        {
-            Matrix34 whlMatrix = this->GetWheelMatrix(num);
-            fndrMatrix.SetRow(0, whlMatrix.GetRow(0));
-
-            fndrMatrix.m20 = fndrMatrix.m12 * fndrMatrix.m01 - fndrMatrix.m11 * fndrMatrix.m02;
-            fndrMatrix.m21 = fndrMatrix.m02 * fndrMatrix.m10 - fndrMatrix.m12 * fndrMatrix.m00;
-            fndrMatrix.m22 = fndrMatrix.m11 * fndrMatrix.m00 - fndrMatrix.m01 * fndrMatrix.m10;
-
-            fndrMatrix.SetRow(3, fndrMatrix.Transform3x3(fndrOffsets[num]) + whlMatrix.GetRow(3));
-        }
+        fndrMatrix.SetRow(3, fndrMatrix.Transform3x3(fndrOffsets[num]) + whlMatrix.GetRow(3));
 
         return fndrMatrix;
     }
