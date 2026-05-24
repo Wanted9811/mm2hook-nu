@@ -72,7 +72,7 @@ namespace MM2
     void aiVehicleInstance::DrawHeadlights()
     {
         modStatic* headlight0 = this->GetGeomEntry(this->GetGeomId("headlight0"));
-        if (headlight0 == nullptr)
+        if (headlight0 == nullptr || this->CustomGlowState)
             return;
 
         ltLight::DrawGlowBegin();
@@ -107,6 +107,89 @@ namespace MM2
 
         InitBreakable(basename, breakableName, geomId);
     }
+
+    void aiVehicleInstance::InitCustomLights(int lightTypeCount)
+    {
+        if (this->CustomLights)
+        {
+            for (int i = 0; i < lightTypeCount; ++i)
+            {
+                if (this->CustomLights[i])
+                {
+                    delete[] this->CustomLights[i];
+                    this->CustomLights[i] = nullptr;
+                }
+            }
+            delete[] this->CustomLights;
+            this->CustomLights = nullptr;
+        }
+        if (this->CustomLightPositions)
+        {
+            for (int i = 0; i < lightTypeCount; ++i)
+            {
+                if (this->CustomLightPositions[i])
+                {
+                    delete[] this->CustomLightPositions[i];
+                    this->CustomLightPositions[i] = nullptr;
+                }
+            }
+            delete[] this->CustomLightPositions;
+            this->CustomLightPositions = nullptr;
+        }
+        if (lightTypeCount > 0)
+        {
+            this->CustomLights = new ltLight * [lightTypeCount];
+            this->CustomLightPositions = new Vector3 * [lightTypeCount];
+        }
+    }
+
+    void aiVehicleInstance::InitCustomLight(int lightType, const char* basename, const char* lightGroup)
+    {
+        Matrix34 outMatrix = Matrix34::I;
+
+        int lightCount = this->GetGeomCount(lightGroup);
+        if (lightCount > 0)
+        {
+            this->CustomLights[lightType] = new ltLight[lightCount];
+            this->CustomLightPositions[lightType] = new Vector3[lightCount];
+
+            for (int i = 0; i < lightCount; i++)
+            {
+                string_buf<32> lightName("%s%d", lightGroup, i);
+                auto lightGeom = this->GetGeom(3, this->GetGeomId(lightName));
+                if (lightGeom == nullptr)
+                    continue;
+
+                GetPivot(outMatrix, basename, lightName);
+                this->CustomLights[lightType][i].Type = 1;
+                this->CustomLights[lightType][i].SpotExponent = 3.0f;
+                this->GetSurfaceColor(lightGeom, this->CustomLights[lightType][i].Color);
+                this->CustomLights[lightType][i].EnableElectric = true;
+                this->CustomLightPositions[lightType][i] = outMatrix.GetRow(3);
+            }
+        }
+    }
+
+    Vector3 aiVehicleInstance::getSurfaceColorLua(modStatic* model)
+    {
+        Vector3 outColor = Vector3::ORIGIN;
+        GetSurfaceColor(model, outColor);
+        return outColor;
+    }
+
+    void aiVehicleInstance::GetSurfaceColor(modStatic* model, Vector3& outColor)
+    {
+        if (model == nullptr)
+            return;
+
+		auto shaders = this->GetShader(this->Variant);
+		outColor = static_cast<Vector3>(shaders[model->GetShaderIndex(0)].GetMaterial()->Diffuse);
+    }
+
+    int aiVehicleInstance::GetSignalClock()
+    {
+        return (aiVehicleManager::SignalClock + (int)this->RandomId) & 8;
+	}
 
     bool aiVehicleInstance::HasDamageTextures()
     {
@@ -194,6 +277,20 @@ namespace MM2
 
         whlShadowMatrix.Dot(shadowMatrix);
         return whlShadowMatrix;
+    }
+
+    ltLight* aiVehicleInstance::GetCustomLight(int lightType, int index)
+    {
+        if (this->CustomLights == nullptr || this->CustomLights[lightType] == nullptr)
+            return nullptr;
+        return &this->CustomLights[lightType][index];
+    }
+
+    Vector3 aiVehicleInstance::GetCustomLightPosition(int lightType, int index)
+    {
+        if (this->CustomLightPositions == nullptr || this->CustomLightPositions[lightType] == nullptr)
+            return Vector3::ORIGIN;
+        return this->CustomLightPositions[lightType][index];
     }
 
     AGE_API aiVehicleInstance::aiVehicleInstance(aiVehicleSpline* spline, char* basename) : lvlInstance()
@@ -508,7 +605,7 @@ namespace MM2
         //draw signals
         if (this->SignalState & 1)
         {
-            if ((aiVehicleManager::SignalClock + (int)this->RandomId) & 8)
+            if (this->GetSignalClock())
             {
                 if (slight0 != nullptr)
                     slight0->Draw(shaders);
@@ -530,7 +627,7 @@ namespace MM2
 
         if (this->SignalState & 2)
         {
-            if ((aiVehicleManager::SignalClock + (int)this->RandomId) & 8)
+            if (this->GetSignalClock())
             {
                 if (slight1 != nullptr)
                     slight1->Draw(shaders);
@@ -687,14 +784,25 @@ namespace MM2
         LuaBinding(L).beginExtendClass<aiVehicleInstance, lvlInstance>("aiVehicleInstance")
             //properties
             .addPropertyReadOnly("Breakables", &GetGenBreakableMgr)
+            .addPropertyReadOnly("SignalClock", &GetSignalClock)
+            .addPropertyReadOnly("Spline", &GetSpline)
             .addProperty("Variant", &GetVariant, &SetVariant)
 
             //variables
             .addVariableRef("IsEmergency", &aiVehicleInstance::IsEmergency)
+            .addVariableRef("SignalState", &aiVehicleInstance::SignalState)
+            .addVariableRef("CustomGlowState", &aiVehicleInstance::CustomGlowState)
             .addVariableRef("DoubleSidedCulling", &aiVehicleInstance::DoubleSidedCulling)
 
             //functions
             .addFunction("GetData", &GetData)
+
+			//lua functions
+            .addFunction("InitCustomLights", &InitCustomLights)
+            .addFunction("InitCustomLight", &InitCustomLight)
+            .addFunction("GetCustomLight", &GetCustomLight)
+            .addFunction("GetCustomLightPosition", &GetCustomLightPosition)
+            .addFunction("GetSurfaceColor", &getSurfaceColorLua)
             .endClass();
     }
 

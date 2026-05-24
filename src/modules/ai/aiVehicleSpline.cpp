@@ -67,7 +67,17 @@ void aiVehicleSpline::SetSpeed(float speed)
     _curSpeed.set(this, speed);
 }
 
-aiRailSet* aiVehicleSpline::GetRailSet()
+float aiVehicleSpline::GetAccelFactor() const
+{
+    return this->GetRailSet()->GetAccelFactor();
+}
+
+void aiVehicleSpline::SetAccelFactor(float value)
+{
+    this->GetRailSet()->SetAccelFactor(value);
+}
+
+aiRailSet* aiVehicleSpline::GetRailSet() const
 {
     return _railSet.ptr(this);
 }
@@ -138,6 +148,9 @@ BOOL aiVehicleSpline::IsAmbientBlockingPlayer(int playerId) const
 void aiVehicleSpline::BindLua(LuaState L) {
     LuaBinding(L).beginExtendClass<aiVehicleSpline, aiVehicle>("aiVehicleSpline")
         .addPropertyReadOnly("Instance", &GetInst)
+        .addProperty("AccelFactor", &GetAccelFactor, &SetAccelFactor)
+        .addProperty("Speed", &GetSpeed, &SetSpeed)
+        .addFunction("GetMatrix", &GetMatrix)
         .endClass();
 }
     

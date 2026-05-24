@@ -102,6 +102,8 @@ namespace MM2
         bool prevSplashState;
         bool customGlowState;
         bool doubleSidedCulling;
+        ltLight** customLights;
+        Vector3** customLightPositions;
     private:
         Vector3 getSurfaceColorLua(modStatic* model);
     public:
@@ -114,6 +116,8 @@ namespace MM2
         int GetVariant() const;
         ltLight* GetHeadlight(int index);
         Vector3 GetHeadlightPosition(int index);
+		ltLight* GetCustomLight(int lightType, int index);
+		Vector3 GetCustomLightPosition(int lightType, int index);
         int GetWheelBrokenStatus() const;
         Vector3 GetTrailerHitchOffset() const;
         fxTexelDamage* GetTexelDamage();
@@ -122,8 +126,6 @@ namespace MM2
         mmLightDamage* GetLightDamage();
         bool GetPrevSplashState() const;
         void SetPrevSplashState(bool state);
-        bool GetCustomGlowState() const;
-        void SetCustomGlowState(bool state);
 
         Matrix34 GetWheelMatrix(int num);
         Matrix34 GetFenderMatrix(int num);
@@ -140,6 +142,8 @@ namespace MM2
         AGE_API void InitSirenLight(const char* basename, const char* mtxName, int geomId);
         void InitSirenLights(const char* basename);
         void InitHeadlights(const char* basename);
+        void InitCustomLights(int lightTypeCount);
+        void InitCustomLight(int lightType, const char* basename, const char* lightGroup);
         AGE_API void BreakElectrics(const Vector3& localImpactPos);
         AGE_API void ClearDamage();
         AGE_API void EjectOneshot();

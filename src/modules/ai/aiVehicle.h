@@ -1,6 +1,7 @@
 #pragma once
 #include <mm2_common.h>
 #include <modules\level\inst.h>
+#include <modules\lights\light.h>
 #include <modules\effects\damage.h>
 #include <modules\vehicle\breakable.h>
 #include "aiRailSet.h"
@@ -39,7 +40,12 @@ namespace MM2
         mmDamage* Damage;
 		bool HasDamageTex;
         bool IsEmergency;
+        bool CustomGlowState;
         bool DoubleSidedCulling;
+        ltLight** CustomLights;
+        Vector3** CustomLightPositions;
+    private:
+        Vector3 getSurfaceColorLua(modStatic* model);
     public:
         ANGEL_ALLOCATOR
 
@@ -81,9 +87,15 @@ namespace MM2
         void DrawPart(modStatic* model, const Matrix34& matrix, modShader* shaders);
         void DrawHeadlights();
         void InitBreakable(const char* basename, const char* breakableName);
+        void InitCustomLights(int lightTypeCount);
+        void InitCustomLight(int lightType, const char* basename, const char* lightGroup);
+        void GetSurfaceColor(modStatic* model, Vector3& outColor);
+        int GetSignalClock();
 		bool HasDamageTextures();
         Matrix34 GetWheelMatrix(int num);
         Matrix34 GetWheelShadowMatrix(int num, const Matrix34& shadowMatrix);
+        ltLight* GetCustomLight(int lightType, int index);
+        Vector3 GetCustomLightPosition(int lightType, int index);
 
         //lua
         static void BindLua(LuaState L);

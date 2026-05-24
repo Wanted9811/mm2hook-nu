@@ -63,7 +63,9 @@ namespace MM2
         float GetTireRotation() const;
         float GetSpeed() const;
         void SetSpeed(float speed);
-        aiRailSet* GetRailSet();
+        float GetAccelFactor() const;
+        void SetAccelFactor(float value);
+        aiRailSet* GetRailSet() const;
         aiVehicleInstance* GetInst() const;
         aiAmbientVehicleAudio* GetVehicleAudio() const;
         void SetMatrix(Matrix34 const& mtx);

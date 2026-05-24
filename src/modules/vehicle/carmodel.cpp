@@ -113,6 +113,20 @@ namespace MM2
 		return this->headlightPositions[index];
 	}
 
+    ltLight* vehCarModel::GetCustomLight(int lightType, int index)
+    {
+        if (this->customLights == nullptr || this->customLights[lightType] == nullptr)
+            return nullptr;
+        return &this->customLights[lightType][index];
+    }
+
+    Vector3 vehCarModel::GetCustomLightPosition(int lightType, int index)
+    {
+        if (this->customLightPositions == nullptr || this->customLightPositions[lightType] == nullptr)
+            return Vector3::ORIGIN;
+        return this->customLightPositions[lightType][index];
+    }
+
     int vehCarModel::GetWheelBrokenStatus() const
     {
         return this->wheelBrokenStatus;
@@ -151,16 +165,6 @@ namespace MM2
     void vehCarModel::SetPrevSplashState(bool state)
     {
         prevSplashState = state;
-    }
-
-    bool vehCarModel::GetCustomGlowState() const
-    {
-        return customGlowState;
-    }
-
-    void vehCarModel::SetCustomGlowState(bool state)
-    {
-        customGlowState = state;
     }
 
     Matrix34 vehCarModel::GetWheelMatrix(int num)
@@ -411,7 +415,70 @@ namespace MM2
                 headlights[i].Type = 1;
                 headlights[i].SpotExponent = 3.0f;
                 this->GetSurfaceColor(headlightGeom, headlights[i].Color);
+				headlights[i].EnableElectric = true;
                 this->headlightPositions[i] = outMatrix.GetRow(3);
+            }
+        }
+    }
+
+    void vehCarModel::InitCustomLights(int lightTypeCount)
+    {
+        if (this->customLights)
+        {
+            for (int i = 0; i < lightTypeCount; ++i)
+            {
+                if (this->customLights[i])
+                {
+                    delete[] this->customLights[i];
+                    this->customLights[i] = nullptr;
+                }
+            }
+            delete[] this->customLights;
+            this->customLights = nullptr;
+        }
+        if (this->customLightPositions)
+        {
+            for (int i = 0; i < lightTypeCount; ++i)
+            {
+                if (this->customLightPositions[i])
+                {
+                    delete[] this->customLightPositions[i];
+                    this->customLightPositions[i] = nullptr;
+                }
+            }
+            delete[] this->customLightPositions;
+            this->customLightPositions = nullptr;
+        }
+        if (lightTypeCount > 0)
+        {
+            this->customLights = new ltLight * [lightTypeCount];
+            this->customLightPositions = new Vector3 * [lightTypeCount];
+        }
+    }
+
+    void vehCarModel::InitCustomLight(int lightType, const char* basename, const char* lightGroup)
+    {
+        Matrix34 outMatrix = Matrix34::I;
+
+        int lightCount = this->GetGeomCount(lightGroup);
+        if (lightCount > 0)
+        {
+            this->customLights[lightType] = new ltLight[lightCount];
+            this->customLightPositions[lightType] = new Vector3[lightCount];
+
+            for (int i = 0; i < lightCount; i++)
+            {
+                string_buf<32> lightName("%s%d", lightGroup, i);
+                auto lightGeom = this->GetGeom(3, this->GetGeomId(lightName));
+                if (lightGeom == nullptr)
+                    continue;
+
+                GetPivot(outMatrix, basename, lightName);
+                this->customLights[lightType][i].Type = 1;
+                this->customLights[lightType][i].SpotExponent = 3.0f;
+                this->GetSurfaceColor(lightGeom, this->customLights[lightType][i].Color);
+				this->customLights[lightType][i].EnableElectric = true;
+                this->customLightPositions[lightType][i] = outMatrix.GetRow(3);
             }
         }
     }
@@ -566,7 +633,7 @@ namespace MM2
         
     AGE_API void vehCarModel::DrawHeadlights(bool rotate)
     {
-        if (this->headlights == nullptr || this->GetCustomGlowState())
+        if (this->headlights == nullptr || this->customGlowState)
             return;
 
         int headlightCount = this->GetGeomCount("headlight");
@@ -1919,9 +1986,9 @@ namespace MM2
             .addPropertyReadOnly("WorldMatrix", &GetWorldMatrix)
             .addProperty("Variant", &GetVariant, &SetVariant)
             .addProperty("Visible", &GetVisible, &SetVisible)
-            .addProperty("CustomGlowState", &GetCustomGlowState, &SetCustomGlowState)
 
             //variables
+            .addVariableRef("CustomGlowState", &vehCarModel::customGlowState)
             .addVariableRef("DoubleSidedCulling", &vehCarModel::doubleSidedCulling)
             .addStaticVariableRef("ShowHeadlights", &vehCarModel::ShowHeadlights)
             .addStaticVariableRef("LeftSignalLightState", &vehCarModel::LeftSignalLightState)
@@ -1929,6 +1996,10 @@ namespace MM2
             .addStaticVariableRef("HazardLightsState", &vehCarModel::HazardLightsState)
 
             //lua functions
+            .addFunction("InitCustomLights", &InitCustomLights)
+            .addFunction("InitCustomLight", &InitCustomLight)
+            .addFunction("GetCustomLight", &GetCustomLight)
+            .addFunction("GetCustomLightPosition", &GetCustomLightPosition)
             .addFunction("GetSurfaceColor", &getSurfaceColorLua)
             .addFunction("DrawPart", static_cast<void (vehCarModel::*)(int, int, const Matrix34&, modShader*)>(&DrawPart))
             .addFunction("DrawPartReflected", &DrawPartReflected)
