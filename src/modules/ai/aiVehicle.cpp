@@ -250,6 +250,26 @@ namespace MM2
         return whlMatrix;
     }
 
+    Matrix34 aiVehicleInstance::GetFenderMatrix(int num)
+    {
+        Matrix34 fndrMatrix = Matrix34();
+        fndrMatrix.Identity();
+
+        Matrix34 carMatrix = this->Spline->GetMatrix();
+        fndrMatrix.SetRow(1, carMatrix.GetRow(1));
+
+        Matrix34 whlMatrix = this->GetWheelMatrix(num);
+        fndrMatrix.SetRow(0, whlMatrix.GetRow(0));
+
+        fndrMatrix.m20 = fndrMatrix.m12 * fndrMatrix.m01 - fndrMatrix.m11 * fndrMatrix.m02;
+        fndrMatrix.m21 = fndrMatrix.m02 * fndrMatrix.m10 - fndrMatrix.m12 * fndrMatrix.m00;
+        fndrMatrix.m22 = fndrMatrix.m11 * fndrMatrix.m00 - fndrMatrix.m01 * fndrMatrix.m10;
+
+        fndrMatrix.SetRow(3, fndrMatrix.Transform3x3(this->FndrOffsets[num]) + whlMatrix.GetRow(3));
+
+        return fndrMatrix;
+    }
+
     Matrix34 aiVehicleInstance::GetWheelShadowMatrix(int num, const Matrix34& shadowMatrix)
     {
         Matrix34 whlShadowMatrix = Matrix34();
@@ -361,6 +381,21 @@ namespace MM2
             }
         }
 
+		//load FNDR offsets
+        for (int i = 0; i < 6; i++)
+        {
+            string_buf<16> fndr("fndr%d", i);
+			auto fndrGeom = this->GetGeom(3, this->GetGeomId(fndr));
+            if (fndrGeom == nullptr)
+				continue;
+
+			Vector3 wheelPos = this->GetData()->GetWheelPosition(i);
+            Matrix34 outMatrix;
+            GetPivot(outMatrix, basename, fndr);
+            this->FndrOffsets[i] = outMatrix.GetRow(3) - wheelPos;
+            if (i < 2) this->FndrOffsets[i].Y += 0.025f; // Same as in vanilla
+		}
+
         // Hook to allow for custom car initialization
         MM2Lua::OnInitInstance(this, basename, 1);
     }
@@ -440,9 +475,21 @@ namespace MM2
             //plightoff
             DrawPart(3, this->GetGeomId("plightoff"), vehicleMatrix, shaders);
 
-        //draw wheels (only in H LOD)
+        //draw wheels and fenders (only in H LOD)
         if (lod == 3)
         {
+			//FNDR0-5
+            for (int i = 0; i < 6; i++)
+            {
+				string_buf<16> fndr("fndr%d", i);
+                int fndrId = this->GetGeomId(fndr);
+                auto fndrGeom = this->GetGeom(3, fndrId);
+                if (fndrGeom != nullptr)
+                {
+                    DrawPart(3, fndrId, this->GetFenderMatrix(i), shaders);
+				}
+            }
+
             //(S)WHL0-5
             for (int i = 0; i < 6; i++)
             {

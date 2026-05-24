@@ -44,6 +44,7 @@ namespace MM2
         bool DoubleSidedCulling;
         ltLight** CustomLights;
         Vector3** CustomLightPositions;
+		Vector3 FndrOffsets[6];
     private:
         Vector3 getSurfaceColorLua(modStatic* model);
     public:
@@ -93,6 +94,7 @@ namespace MM2
         int GetSignalClock();
 		bool HasDamageTextures();
         Matrix34 GetWheelMatrix(int num);
+        Matrix34 GetFenderMatrix(int num);
         Matrix34 GetWheelShadowMatrix(int num, const Matrix34& shadowMatrix);
         ltLight* GetCustomLight(int lightType, int index);
         Vector3 GetCustomLightPosition(int lightType, int index);
