@@ -54,8 +54,13 @@ void ltLight::DrawCustomGlow(Vector3 const& cameraPosition, Matrix34 const& mode
         Vector3 adjustedColor = Vector3(this->Color.X, this->Color.Y, this->Color.Z) * ltLight::GlowIntensity.get() * intensity;
 		Vector4 color = Vector4(adjustedColor.X, adjustedColor.Y, adjustedColor.Z, 1.0f);
 
+		Matrix34 adjustedMatrix = Matrix34();
+		adjustedMatrix.Set(modelMatrix);
+        adjustedMatrix.SetRow(0, this->Direction);
+        adjustedMatrix.Rotate(modelMatrix.GetRow(1), this->Direction.Mag2() * 1.570796f);
+
         if (flatMode)
-            tglDrawFlatParticle(modelMatrix, drawPosition, size, color);
+            tglDrawFlatParticle(adjustedMatrix, drawPosition, size, color);
         else
             tglDrawParticleClipAdjusted(drawPosition, size, color);
     }
