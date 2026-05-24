@@ -820,48 +820,47 @@ namespace MM2
         InitHeadlights(basename);
 
         //load FNDR offsets
+        //note about the 0.025y offset
+        //the game has this weird offset by default
+        //removing it appears to have no functional issues, but visually
+        //mods will be broken if removed because they compensate
         if (this->GetGeom(3, this->GetGeomId("fndr0")) != nullptr)
         {
-            Matrix34 outMatrix;
-            auto carsim = this->carSim;
-                    
-            //note about the 0.025y offset
-            //the game has this weird offset by default
-            //removing it appears to have no functional issues, but visually
-            //mods will be broken if removed because they compensate
+            Matrix34 outMatrix = Matrix34::I;
             GetPivot(outMatrix, basename, "fndr0");
-            this->fndr0offset = outMatrix.GetRow(3) - carsim->GetWheel(0)->GetCenter();
+            this->fndr0offset = outMatrix.GetRow(3) - this->carSim->GetWheel(0)->GetCenter();
             this->fndr0offset.Y += 0.025f;
-
+        }
+		if (this->GetGeom(3, this->GetGeomId("fndr1")) != nullptr)
+		{
+			Matrix34 outMatrix = Matrix34::I;
             GetPivot(outMatrix, basename, "fndr1");
-            this->fndr1offset = outMatrix.GetRow(3) - carsim->GetWheel(1)->GetCenter();
+            this->fndr1offset = outMatrix.GetRow(3) - this->carSim->GetWheel(1)->GetCenter();
             this->fndr1offset.Y += 0.025f;
         }
-
-        //extra FNDR2/3 offsets
         if (this->GetGeom(3, this->GetGeomId("fndr2")) != nullptr)
         {
-            Matrix34 outMatrix;
-            auto carsim = this->carSim;
-
+            Matrix34 outMatrix = Matrix34::I;
             GetPivot(outMatrix, basename, "fndr2");
-            this->fndr2offset = outMatrix.GetRow(3) - carsim->GetWheel(2)->GetCenter();
-
-            GetPivot(outMatrix, basename, "fndr3");
-            this->fndr3offset = outMatrix.GetRow(3) - carsim->GetWheel(3)->GetCenter();
+            this->fndr2offset = outMatrix.GetRow(3) - this->carSim->GetWheel(2)->GetCenter();
         }
-
-        //extra FNDR4/5 offsets
+		if (this->GetGeom(3, this->GetGeomId("fndr3")) != nullptr)
+		{
+			Matrix34 outMatrix = Matrix34::I;
+            GetPivot(outMatrix, basename, "fndr3");
+            this->fndr3offset = outMatrix.GetRow(3) - this->carSim->GetWheel(3)->GetCenter();
+        }
         if (this->GetGeom(3, this->GetGeomId("fndr4")) != nullptr)
         {
-            Matrix34 outMatrix;
-            auto carsim = this->carSim;
-
+            Matrix34 outMatrix = Matrix34::I;
             GetPivot(outMatrix, basename, "fndr4");
-            this->fndr4offset = outMatrix.GetRow(3) - carsim->GetWheel(2)->GetCenter() - carsim->BackBackLeftWheelPosDiff;
-
+            this->fndr4offset = outMatrix.GetRow(3) - this->carSim->GetWheel(2)->GetCenter() - this->carSim->BackBackLeftWheelPosDiff;
+        }
+		if (this->GetGeom(3, this->GetGeomId("fndr5")) != nullptr)
+        {
+			Matrix34 outMatrix = Matrix34::I;
             GetPivot(outMatrix, basename, "fndr5");
-            this->fndr5offset = outMatrix.GetRow(3) - carsim->GetWheel(3)->GetCenter() - carsim->BackBackRightWheelPosDiff;
+            this->fndr5offset = outMatrix.GetRow(3) - this->carSim->GetWheel(3)->GetCenter() - this->carSim->BackBackRightWheelPosDiff;
         }
 
         //create gen breakables
