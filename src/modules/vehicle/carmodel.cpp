@@ -858,12 +858,10 @@ namespace MM2
             auto carsim = this->carSim;
 
             GetPivot(outMatrix, basename, "fndr4");
-            this->fndr4offset = outMatrix.GetRow(3) - carsim->GetWheel(2)->GetCenter();
-            this->fndr4offset.Z += 1.10738f;
+            this->fndr4offset = outMatrix.GetRow(3) - carsim->GetWheel(2)->GetCenter() - carsim->BackBackLeftWheelPosDiff;
 
             GetPivot(outMatrix, basename, "fndr5");
-            this->fndr5offset = outMatrix.GetRow(3) - carsim->GetWheel(3)->GetCenter();
-            this->fndr5offset.Z += 1.10738f;
+            this->fndr5offset = outMatrix.GetRow(3) - carsim->GetWheel(3)->GetCenter() - carsim->BackBackRightWheelPosDiff;
         }
 
         //create gen breakables
