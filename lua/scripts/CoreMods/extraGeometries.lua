@@ -84,6 +84,10 @@ local function AddPlayerGeoms(instance, basename, pkgGeomName)
   AddGeometry(instance, basename, pkgGeomName, "SWHL5")
   AddGeometry(instance, basename, pkgGeomName, "TSLIGHT0")
   AddGeometry(instance, basename, pkgGeomName, "TSLIGHT1")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR2")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR3")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR4")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR5")
 end
 
 --------------------- aiVehicleInstance -----------------------
@@ -123,6 +127,12 @@ local function AddAmbientGeoms(instance, basename, pkgGeomName)
   AddGeometry(instance, basename, pkgGeomName, "SWHL5")
   AddGeometry(instance, basename, pkgGeomName, "TSLIGHT0")
   AddGeometry(instance, basename, pkgGeomName, "TSLIGHT1")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR0")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR1")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR2")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR3")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR4")
+  AddGeometry(instance, basename, pkgGeomName, "FNDR5")
 end
 
 -------------------- vehTrailerInstance -----------------------
