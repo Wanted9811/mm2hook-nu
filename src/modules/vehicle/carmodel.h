@@ -120,6 +120,8 @@ namespace MM2
 		Vector3 GetCustomLightPosition(int lightType, int index);
         int GetWheelBrokenStatus() const;
         Vector3 GetTrailerHitchOffset() const;
+		Vector3 GetFenderOffset(int num) const;
+		void SetFenderOffset(int num, const Vector3& offset);
         fxTexelDamage* GetTexelDamage();
         fxDamage3D* GetDamage3D();
         mmDamage* GetMM1Damage();

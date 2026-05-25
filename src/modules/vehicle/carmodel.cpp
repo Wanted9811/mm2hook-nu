@@ -137,6 +137,43 @@ namespace MM2
         return this->trailerHitchPosition;
     }
 
+    Vector3 vehCarModel::GetFenderOffset(int num) const
+    {
+        Vector3 fndrOffsets[6] = { fndr0offset, fndr1offset, fndr2offset, fndr3offset, fndr4offset, fndr5offset };
+        if (num < 6)
+            return fndrOffsets[num];
+        else
+            return Vector3::ORIGIN;
+	}
+
+    void vehCarModel::SetFenderOffset(int num, const Vector3& offset)
+    {
+        if (num < 6)
+        {
+            switch (num)
+            {
+            case 0:
+                fndr0offset = offset;
+                break;
+            case 1:
+                fndr1offset = offset;
+                break;
+            case 2:
+                fndr2offset = offset;
+                break;
+            case 3:
+                fndr3offset = offset;
+                break;
+            case 4:
+                fndr4offset = offset;
+                break;
+            case 5:
+                fndr5offset = offset;
+                break;
+            }
+        }
+	}
+
     fxTexelDamage* vehCarModel::GetTexelDamage()
     {
         return texelDamage;
@@ -1984,6 +2021,8 @@ namespace MM2
             .addFunction("GetCustomLight", &GetCustomLight)
             .addFunction("GetCustomLightPosition", &GetCustomLightPosition)
             .addFunction("GetSurfaceColor", &getSurfaceColorLua)
+            .addFunction("GetFenderOffset", &GetFenderOffset)
+            .addFunction("SetFenderOffset", &SetFenderOffset)
             .addFunction("DrawPart", static_cast<void (vehCarModel::*)(int, int, const Matrix34&, modShader*)>(&DrawPart))
             .addFunction("DrawPartReflected", &DrawPartReflected)
             .addFunction("DrawPartShadowed", &DrawPartShadowed)

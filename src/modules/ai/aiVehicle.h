@@ -98,6 +98,8 @@ namespace MM2
         Matrix34 GetWheelShadowMatrix(int num, const Matrix34& shadowMatrix);
         ltLight* GetCustomLight(int lightType, int index);
         Vector3 GetCustomLightPosition(int lightType, int index);
+		Vector3 GetFenderOffset(int num) const;
+		void SetFenderOffset(int num, const Vector3& offset);
 
         //lua
         static void BindLua(LuaState L);

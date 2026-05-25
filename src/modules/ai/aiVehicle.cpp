@@ -313,6 +313,20 @@ namespace MM2
         return this->CustomLightPositions[lightType][index];
     }
 
+    Vector3 aiVehicleInstance::GetFenderOffset(int num) const
+    {
+        if (num < 0 || num >= 6)
+            return Vector3::ORIGIN;
+        return this->FndrOffsets[num];
+	}
+
+    void aiVehicleInstance::SetFenderOffset(int num, const Vector3& offset)
+    {
+        if (num < 0 || num >= 6)
+            return;
+        this->FndrOffsets[num] = offset;
+	}
+
     AGE_API aiVehicleInstance::aiVehicleInstance(aiVehicleSpline* spline, char* basename) : lvlInstance()
     {
         this->Spline = spline;
@@ -850,6 +864,8 @@ namespace MM2
             .addFunction("GetCustomLight", &GetCustomLight)
             .addFunction("GetCustomLightPosition", &GetCustomLightPosition)
             .addFunction("GetSurfaceColor", &getSurfaceColorLua)
+			.addFunction("GetFenderOffset", &GetFenderOffset)
+			.addFunction("SetFenderOffset", &SetFenderOffset)
             .endClass();
     }
 
