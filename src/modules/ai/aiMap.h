@@ -197,7 +197,7 @@ namespace MM2
         aiMapStats GetStats() const;
     protected:
         static hook::Type<aiMap> Instance;
-    private:
+    public:
         static hook::Type<int> SignalClock;
         // Profiling Stats
         static hook::Type<float> _fSubwayUpdate;

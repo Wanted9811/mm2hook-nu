@@ -1,5 +1,6 @@
 #include "aiPath.h"
 #include "..\rgl.h"
+#include "aiMap.h"
 
 namespace MM2 
 {
@@ -19,49 +20,65 @@ namespace MM2
 
     float aiPath::GetBaseSpeedLimit() const
     {
-        return _baseSpeedLimit.get(this);
+        return this->baseSpeedLimit;
     }
 
     int aiPath::GetId() const
     {
-        return _id.get(this);
+        return this->id;
     }
 
     int aiPath::GetFlags() const
     {
-        return _flags.get(this);
+        return this->flags;
     }
 
     aiIntersection* aiPath::GetIntersection(int num) const
     {
         if (num == 0)
-            return _intersectionA.get(this);
+            return this->lIntersection;
         else
-            return _intersectionB.get(this);
+            return this->rIntersection;
     }
+
+    aiVehicleSpline* aiPath::GetAmbient(int lane, int side) const
+    {
+        if (side == 0)
+            return this->lAmbients[lane];
+        else
+            return this->rAmbients[lane];
+	}
+
+    int aiPath::GetAmbientCount(int lane, int side) const
+    {
+        if (side == 0)
+            return this->lAmbientsCount[lane];
+        else
+            return this->rAmbientsCount[lane];
+	}
 
     int aiPath::GetSidewalkCount(int side) const
     {
         if (side == 0)
-            return _lNumSidewalks.get(this);
+            return this->lNumSidewalks;
         else
-            return _rNumSidewalks.get(this);
+            return this->rNumSidewalks;
     }
 
     int aiPath::GetLaneCount(int side) const
     {
         if (side == 0)
-            return _lNumLanes.get(this);
+            return this->lNumLanes;
         else
-            return _rNumLanes.get(this);
+            return this->rNumLanes;
     }
 
     float aiPath::GetLaneDistances(int lane, int side) const
     {
         if (side == 0)
-            return _lLaneDistances.get(this)[lane];
+            return this->lLaneDistances[lane];
         else
-            return _rLaneDistances.get(this)[lane];
+            return this->rLaneDistances[lane];
     }
 
     Vector3 aiPath::GetCableCarVertex(int section, int side) const
@@ -69,9 +86,9 @@ namespace MM2
         if (this->HasCableCarLine(side)) 
         {
             if (side == 0)
-                return _lCableCarVertices.get(this)[section];
+                return this->lCableCarVertices[section];
             else 
-                return _rCableCarVertices.get(this)[section];
+                return this->rCableCarVertices[section];
         }
         return Vector3::ORIGIN;
     }
@@ -81,9 +98,9 @@ namespace MM2
         if (this->HasSubwayLine(side))
         {
             if (side == 0)
-                return _lSubwayVertices.get(this)[section];
+                return this->lSubwayVertices[section];
             else
-                return _rSubwayVertices.get(this)[section];
+                return this->rSubwayVertices[section];
         }
         return Vector3::ORIGIN;
     }
@@ -91,72 +108,72 @@ namespace MM2
     Vector3 aiPath::GetLaneVertex(int section, int lane, int side) const
     {
         if (side == 0)
-            return _lLaneVertices.get(this)[section + (lane * this->NumVerts())];
+            return this->lLaneVertices[section + (lane * this->NumVerts())];
         else
-            return _rLaneVertices.get(this)[section + (lane * this->NumVerts())];
+            return this->rLaneVertices[section + (lane * this->NumVerts())];
     }
 
     Vector3 aiPath::GetSidewalkVertex(int section, int lane, int side) const
     {
         if (side == 0)
-            return _lLaneVertices.get(this)[section + ((lane + GetLaneCount(side)) * this->NumVerts())];
+            return this->lLaneVertices[section + ((lane + GetLaneCount(side)) * this->NumVerts())];
         else
-            return _rLaneVertices.get(this)[section + ((lane + GetLaneCount(side)) * this->NumVerts())];
+            return this->rLaneVertices[section + ((lane + GetLaneCount(side)) * this->NumVerts())];
     }
 
     Vector3 aiPath::GetCenterVertex(int section) const
     {
-        return _sectionVerts.get(this)[section];
+        return this->sectionVerts[section];
     }
 
     Vector3 aiPath::GetSideDirection(int section) const
     {
-        return _sectionOriX.get(this)[section];
+        return this->sectionOriX[section];
     }
 
     Vector3 aiPath::GetUpDirection(int section) const
     {
-        return _sectionOriY.get(this)[section];
+        return this->sectionOriY[section];
     }
 
     Vector3 aiPath::GetForwardDirection(int section) const
     {
-        return _sectionOriZ.get(this)[section];
+        return this->sectionOriZ[section];
     }
 
     Vector3 aiPath::GetTangent(int section) const
     {
-        return _tangent.get(this)[section];
+        return this->tangent[section];
     }
 
     Vector3 aiPath::GetLeftBoundary(int section) const
     {
-        return _lBoundaryVertices.get(this)[this->NumVerts() + section];
+        return this->lBoundaryVertices[this->NumVerts() + section];
     }
 
     Vector3 aiPath::GetRightBoundary(int section) const
     {
-        return _rBoundaryVertices.get(this)[this->NumVerts() + section];
+        return this->rBoundaryVertices[this->NumVerts() + section];
     }
 
     float aiPath::GetWidth() const
     {
-        return _halfWidth.get(this) * 2.0f;
+        return this->halfWidth * 2.0f;
     }
 
     int aiPath::GetRoomCount() const
     {
-        return _numRooms.get(this);
+        return this->numRooms;
     }
 
     int aiPath::GetRoomId(int index) const
     {
-        return _rooms.get(this)[index];
+        return this->rooms[index];
     }
 
     aiPedestrian* aiPath::GetPedestrians()
     {
-        return _pedestrians.get(this);
+        return this->pedestrians;
     }
 
     void aiPath::RemovePedestrian(aiPedestrian* ped)
@@ -168,8 +185,8 @@ namespace MM2
     {
         if (section >= 0 && section < this->NumVerts()) 
         {
-            aiObstacle* obstacle = (side > 0) ? this->_rBangers.get(this)[section]
-                                              : this->_lBangers.get(this)[section];
+            aiObstacle* obstacle = (side > 0) ? this->rBangers[section]
+                                              : this->lBangers[section];
             return CppFunctor::make<aiObstacleLuaIterator>(L, obstacle);
         }
         return 0;
@@ -179,8 +196,8 @@ namespace MM2
     {
         if (section >= 0 && section < this->NumVerts())
         {
-            aiObstacle* obstacle = (side > 0) ? this->_rVehicles.get(this)[section]
-                                              : this->_lVehicles.get(this)[section];
+            aiObstacle* obstacle = (side > 0) ? this->rVehicles[section]
+                                              : this->lVehicles[section];
             return CppFunctor::make<aiObstacleLuaIterator>(L, obstacle);
         }
         return 0;
@@ -190,8 +207,8 @@ namespace MM2
     {
         if (section >= 0 && section < this->NumVerts())
         {
-            aiObstacle* obstacle = (side > 0) ? this->_rPedestrians.get(this)[section]
-                                              : this->_lPedestrians.get(this)[section];
+            aiObstacle* obstacle = (side > 0) ? this->rPedestrians[section]
+                                              : this->lPedestrians[section];
             return CppFunctor::make<aiObstacleLuaIterator>(L, obstacle);
         }
         return 0;
@@ -264,7 +281,7 @@ namespace MM2
 
     AGE_API int aiPath::NumVerts() const 
     {
-        return _numSections.get(this); 
+        return this->numSections;
     }
     
     AGE_API int aiPath::Lane(Vector3 const& pos, int roadSide) const 
@@ -284,7 +301,23 @@ namespace MM2
 
     AGE_API void aiPath::UpdateAmbients()
     {
-        hook::Thunk<0x543FC0>::Call<void>(this);
+        for (int side = 0; side <= 1; side++)
+        {
+            for (int i = 0; i < this->GetLaneCount(side); i++)
+            {
+                auto ambient = this->GetAmbient(i, side);
+				int ambientCount = this->GetAmbientCount(i, side);
+                for (int j = 0; j < ambientCount && ambient; j++)
+                {
+                    if (ambient->GetRailSet()->GetTargetLane() == i)
+                    {
+                        ambient->Update();
+                        aiMap::_nAmbientQty.set(aiMap::_nAmbientQty.get() + 1);
+                    }
+                    ambient = ambient->GetRailSet()->GetNextAmbient(i);
+                }
+            }
+        }
     }
 
     AGE_API int aiPath::RoadVertice(Vector3 const& position, int side) const

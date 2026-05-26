@@ -17,8 +17,7 @@ void aiPathHandler::UpdatePedestrians()
 void aiPathHandler::UpdateAmbients()
 {
     auto path = reinterpret_cast<aiPath*>(this);
-    if (path != nullptr)
-        path->UpdateAmbients();
+    path->UpdateAmbients();
 }
 
 void aiPathHandler::Install() {
