@@ -8,72 +8,60 @@ namespace MM2
 
     // External declarations
     extern class aiPath;
+    extern class aiVehicleSpline;
 
     // Class definitions
     class aiRailSet {
     private:
-        byte _buffer[0xA0];
-    protected:
-        static hook::Field<0x98, float> _speed;
-        static hook::Field<0x14, float> _roadDist;
-        static hook::Field<0x2C, short> _curLane;
-        static hook::Field<0x3C, aiPath*> _curLink;
-        static hook::Field<0x40, short> _side;
-        static hook::Field<0x44, float> _accelFactor;
-        static hook::Field<0x48, float> _exheedLimit;
+        float BackBumperDist;
+        float FrontBumperDist;
+        float LSideDist;
+        float RSideDist;
+        short EnterInt;
+        short field_12;
+        float RoadDist;
+        float ResumeDist;
+        float SubSectionDist;
+        float TurnDist;
+        float LaneRandomness;
+        short WaitCount;
+        short SSIdx;
+        short CurLane;
+        short NextLane;
+        short TargetLane;
+        short field_32;
+        int RailType;
+        aiPath* NextLink;
+        aiPath* CurLink;
+        short SideA;
+        short SideB;
+        float CurAccelFactor;
+        float ExheedLimit;
+        float TargetVelocity;
+        float CarReactDist;
+        float VehicleAccelFactor;
+        float SeparationDist;
+        float IntersectionReactDist;
+        Vector4 field_60;
+        Vector4 field_70;
+        aiVehicleSpline* NextAmbient[4];
+        aiVehicleSpline* PrevAmbient[4];
     public:
-        aiRailSet()
-        {
-            hook::Thunk<0x556D50>::Call<void>(this);
-        }
+        aiRailSet();
+        ~aiRailSet();
 
-        ~aiRailSet()
-        {
-            hook::Thunk<0x556E10>::Call<void>(this);
-        }
-        int GetRoadSide() const
-        {
-            return _side.get(this);
-        }
-
-        float GetSpeed() const
-        {
-            return _speed.get(this);
-        }
-
-        float GetAccelFactor() const
-        {
-            return _accelFactor.get(this);
-        }
-
-        void SetAccelFactor(float value)
-        {
-            _accelFactor.set(this, value);
-        }
-
-        aiPath* GetCurrentLink()
-        {
-            return _curLink.get(this);
-        }
-
-        int GetCurrentLane() const
-        {
-            return _curLane.get(this);
-        }
-
-        float GetExheedLimit() const
-        {
-            return _exheedLimit.get(this);
-        }
-
-        float GetRoadDist() const
-        {
-            return _roadDist.get(this);
-        }
-
-        void SetRoadDist(float dist)
-        {
-            _roadDist.set(this, dist);
-        }
+        int GetRoadSide() const;
+        float GetAccelFactor() const;
+        void SetAccelFactor(float value);
+        aiPath* GetCurrentLink() const;
+        int GetCurrentLane() const;
+        int GetNextLane() const;
+        int GetTargetLane() const;
+        float GetExheedLimit() const;
+        float GetRoadDist() const;
+        void SetRoadDist(float dist);
+        aiVehicleSpline* GetNextAmbient(int lane) const;
     };
+
+	ASSERT_SIZEOF(aiRailSet, 0xA0);
 }

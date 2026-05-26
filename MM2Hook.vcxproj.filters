@@ -2911,6 +2911,9 @@
     <ClCompile Include="src\handlers\feature_handlers\MMDMusicManagerHandler.cpp">
       <Filter>Source Files\handlers\feature_handlers</Filter>
     </ClCompile>
+    <ClCompile Include="src\modules\ai\aiRailSet.cpp">
+      <Filter>Source Files\modules\ai</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\AGE.h">

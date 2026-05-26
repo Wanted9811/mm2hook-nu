@@ -826,6 +826,7 @@
     <ClCompile Include="src\modules\ai\aiPedestrian.cpp" />
     <ClCompile Include="src\modules\ai\aiPoliceForce.cpp" />
     <ClCompile Include="src\modules\ai\aiPoliceOfficer.cpp" />
+    <ClCompile Include="src\modules\ai\aiRailSet.cpp" />
     <ClCompile Include="src\modules\ai\aiTrafficLight.cpp" />
     <ClCompile Include="src\modules\ai\aiVehicle.cpp" />
     <ClCompile Include="src\modules\ai\aiVehicleAmbient.cpp" />
