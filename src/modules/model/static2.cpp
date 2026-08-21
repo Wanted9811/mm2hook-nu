@@ -373,5 +373,6 @@ void modStatic::BindLua(LuaState L)
 		.addFunction("GetTriCount", &GetTriCount)
 		.addFunction("GetAdjunctCount", &GetAdjunctCount)
 		.addFunction("Draw", &Draw)
+		.addFunction("DrawEnvMapped", &DrawEnvMapped)
 		.endClass();
 }
