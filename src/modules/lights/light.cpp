@@ -51,7 +51,7 @@ void ltLight::DrawCustomGlow(Vector3 const& cameraPosition, Matrix34 const& mode
         Vector3 drawPosition = Vector3(this->Position);
 
         float intensity = enableFade ? sqrtf(computedIntensity * positionDifference.Mag2()) * ltLight::GlowScale.get() : 1.0f;
-        Vector3 adjustedColor = Vector3(this->Color.X, this->Color.Y, this->Color.Z) * ltLight::GlowIntensity.get() * intensity;
+        Vector3 adjustedColor = Vector3(this->Color.X, this->Color.Y, this->Color.Z) * ltLight::GlowIntensity.get() * fminf(fmaxf(intensity, 0.0f), 1.0f);
 		Vector4 color = Vector4(adjustedColor.X, adjustedColor.Y, adjustedColor.Z, 1.0f);
 
 		Matrix34 adjustedMatrix = Matrix34();
