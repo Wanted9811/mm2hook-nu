@@ -123,6 +123,7 @@ AGE_API void vehSiren::AddLight(Vector3 const& position, Vector3 const& color)
     Light[LightCount].SpotExponent = 3.0f;
     Light[LightCount].Direction = Vector3(1.0f, 0.0f, 0.0f);
     Light[LightCount].Direction.RotateY(LightCount * 1.5707964f);
+    Light[LightCount].EnableElectric = true;
     ++this->LightCount;
 }
 
