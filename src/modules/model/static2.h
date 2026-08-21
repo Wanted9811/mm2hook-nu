@@ -38,7 +38,7 @@ namespace MM2
         AGE_API void DrawOrthoMapped(modShader* shader, gfxTexture* tex, float scale, Vector3 offset, uint texFlagMask) const;
         AGE_API void DrawWithTexGenAndTexMatrix(void) const;
 
-        void DrawReflected(modShader* shaders, int room, Matrix34 const& matrix, float intensity) const;
+        void DrawReflected(modShader* shaders, int room, const Matrix34& matrix, float intensity) const;
         void DrawAlpha(modShader* shaders) const;
         void DrawNoGlass(modShader* shaders) const;
         void DrawGlass(modShader* shaders) const;

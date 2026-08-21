@@ -273,7 +273,7 @@ void modStatic::DrawGlass(modShader* shaders) const
 	gfxRenderState::SetAlphaEnabled(lastAlphaEnable);
 }
 
-void modStatic::DrawReflected(modShader* shaders, int room, Matrix34 const& matrix, float intensity) const
+void modStatic::DrawReflected(modShader* shaders, int room, const Matrix34& matrix, float intensity) const
 {
 	auto reflectionMap = lvlLevel::GetSingleton()->GetEnvMap(room, matrix.GetRow(3), intensity);
 	if (reflectionMap != nullptr)

@@ -833,12 +833,12 @@ namespace MM2
     AGE_API phBound* aiVehicleInstance::GetBound(int a1)                 { return hook::Thunk<0x552F40>::Call<phBound*>(this, a1); };
         
     //members
-    aiVehicleData* aiVehicleInstance::GetData()                           { return hook::Thunk<0x553F80>::Call<aiVehicleData*>(this); }
+    aiVehicleData* aiVehicleInstance::GetData()                          { return hook::Thunk<0x553F80>::Call<aiVehicleData*>(this); }
     AGE_API void aiVehicleInstance::DrawPart(modStatic* model, const Matrix34& matrix, modShader* shaders, int unused)
-                                                                          { hook::Thunk<0x552870>::Call<void>(this, model, &matrix, shaders, unused); }
+                                                                         { hook::Thunk<0x552870>::Call<void>(this, model, &matrix, shaders, unused); }
     AGE_API void aiVehicleInstance::InitBreakable(const char* basename, const char* breakableName, int geomId)
-                                                                          { hook::Thunk<0x552010>::Call<void>(this, basename, breakableName, geomId); }
-    AGE_API void aiVehicleInstance::SetColor()                            { hook::Thunk<0x552110>::Call<void>(this); }
+                                                                         { hook::Thunk<0x552010>::Call<void>(this, basename, breakableName, geomId); }
+    AGE_API void aiVehicleInstance::SetColor()                           { hook::Thunk<0x552110>::Call<void>(this); }
 
     //lua
     void aiVehicleInstance::BindLua(LuaState L) {

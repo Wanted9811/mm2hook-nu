@@ -65,7 +65,8 @@ const Matrix34& vehCarModelFeatureHandler::GetMatrix(Matrix34& a1)
     return model->vehCarModel::GetMatrix(a1);
 }
 
-void vehCarModelFeatureHandler::DrawGlow() {
+void vehCarModelFeatureHandler::DrawGlow()
+{
     auto model = reinterpret_cast<vehCarModel*>(this);
     model->vehCarModel::DrawGlow();
 }
