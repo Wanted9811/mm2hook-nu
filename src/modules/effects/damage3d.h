@@ -26,7 +26,6 @@ namespace MM2
         float m_DamageRadius;
         bool* m_PacketMatchesVertCount;
         bool m_EnableMM1Damage;
-        int m_TextureCount;
     public:
         ANGEL_ALLOCATOR
 

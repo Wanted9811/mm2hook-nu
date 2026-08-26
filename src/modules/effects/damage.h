@@ -13,8 +13,6 @@ namespace MM2
     class mmDamage
     {
     private:
-        int TextureCount;
-        int VertexCount;
         modStatic* BodyModel;
         modStatic* CleanModel;
         modStatic* DamageModel;

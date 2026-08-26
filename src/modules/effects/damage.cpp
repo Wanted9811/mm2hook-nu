@@ -7,8 +7,6 @@ namespace MM2
 {
 	mmDamage::mmDamage()
 	{
-		TextureCount = 0;
-		VertexCount = 0;
 		BodyModel = nullptr;
 		CleanModel = nullptr;
 		DamageModel = nullptr;
@@ -20,26 +18,25 @@ namespace MM2
 
 	mmDamage::~mmDamage()
 	{
-		if (TextureCount)
+		if (CleanShaders != nullptr)
 		{
 			delete[] CleanShaders;
 			CleanShaders = nullptr;
-
+		}
+		if (DamageShaders != nullptr)
+		{
 			delete[] DamageShaders;
 			DamageShaders = nullptr;
-
+		}
+		if (DamageTextures != nullptr)
+		{
 			delete[] DamageTextures;
 			DamageTextures = nullptr;
-
-			TextureCount = 0;
 		}
-
-		if (VertexCount)
+		if (VertexPositions != nullptr)
 		{
 			delete[] VertexPositions;
 			VertexPositions = nullptr;
-
-			VertexCount = 0;
 		}
 	}
 
@@ -52,7 +49,6 @@ namespace MM2
 		CleanModel = model->Clone();
 		DamageModel = model->Clone();
 
-		TextureCount = shaderCount;
 		CleanShaders = new modShader[shaderCount];
 		DamageShaders = new modShader[shaderCount];
 		DamageTextures = new gfxTexture*[shaderCount];
@@ -129,8 +125,6 @@ namespace MM2
 		if (hasDamageTextures)
 		{
 			int adjunctCount = model->GetAdjunctCount();
-
-			VertexCount = adjunctCount;
 
 			VertexPositions = new Vector3[adjunctCount];
 

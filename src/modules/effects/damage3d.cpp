@@ -18,7 +18,6 @@ namespace MM2
         m_DamageRadius = 0.25f;
         m_PacketMatchesVertCount = nullptr;
         m_EnableMM1Damage = false;
-        m_TextureCount = 0;
     }
 
     fxDamage3D::~fxDamage3D()
@@ -28,20 +27,25 @@ namespace MM2
 
         if (m_EnableMM1Damage)
         {
-            delete[] m_VertDeformPosition;
-
-            if (m_TextureCount)
+            if (m_VertDeformPosition != nullptr)
+            {
+                delete[] m_VertDeformPosition;
+                m_VertDeformPosition = nullptr;
+            }
+            if (m_CleanShaders != nullptr)
             {
                 delete[] m_CleanShaders;
                 m_CleanShaders = nullptr;
-
+            }
+            if (m_DamageShaders != nullptr)
+            {
                 delete[] m_DamageShaders;
                 m_DamageShaders = nullptr;
-
+            }
+            if (m_DamageTextures != nullptr)
+            {
                 delete[] m_DamageTextures;
                 m_DamageTextures = nullptr;
-
-                m_TextureCount = 0;
             }
         }
     }
@@ -124,7 +128,6 @@ namespace MM2
         if (!m_EnableMM1Damage)
             return;
 
-        m_TextureCount = shaderCount;
         m_CleanShaders = new modShader[shaderCount];
         m_DamageShaders = new modShader[shaderCount];
         m_DamageTextures = new gfxTexture * [shaderCount];
