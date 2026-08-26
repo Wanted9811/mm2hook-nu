@@ -124,6 +124,7 @@ AGE_API void vehSiren::AddLight(Vector3 const& position, Vector3 const& color)
     Light[LightCount].Direction = Vector3(1.0f, 0.0f, 0.0f);
     Light[LightCount].Direction.RotateY(LightCount * 1.5707964f);
     Light[LightCount].EnableElectric = true;
+    Light[LightCount].EnableLensFlare = true;
     ++this->LightCount;
 }
 
@@ -173,7 +174,7 @@ AGE_API void vehSiren::Draw(Matrix34 const& mtx)
     {
         auto light = &this->Light[i];
 
-        bool isSirenLightBroken = !(light->EnableElectric);
+        bool isSirenLightBroken = !(light->EnableElectric && light->EnableLensFlare);
         if (isSirenLightBroken)
             continue;
 

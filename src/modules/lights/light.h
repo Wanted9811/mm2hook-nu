@@ -38,6 +38,7 @@ namespace MM2
     public:
         //EXTRA FIELDS. The hook expands on this class, this is only possible because it's only used like a pointer in the original MM code
         bool EnableElectric;
+        bool EnableLensFlare;
     public:
         ANGEL_ALLOCATOR
 
