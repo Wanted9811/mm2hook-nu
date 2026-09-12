@@ -57,6 +57,7 @@
 #include "feature_handlers/mmRewardListHandler.h"
 #include "feature_handlers/mmSingleRaceHandler.h"
 #include "feature_handlers/mmSingleRoamHandler.h"
+#include "feature_handlers/mmVehicleFormHandler.h"
 #include "feature_handlers/modStaticHandler.h"
 //#include "feature_handlers/multiTireTrackHandler.h"
 #include "feature_handlers/pedestrianInstanceHandler.h"

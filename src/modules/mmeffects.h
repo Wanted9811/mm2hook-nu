@@ -5,6 +5,7 @@
 #include <modules\data.h>
 #include <modules\node.h>
 
+#include "mmeffects\vehform.h"
 #include "mmeffects\meshform.h"
 #include "mmeffects\mmnumber.h"
 #include "mmeffects\mmtext.h"

@@ -53,6 +53,7 @@ static init_handler g_feature_handlers[] = {
     CreateHandler<mmArrowHandler>("mmArrowHandler"),
     CreateHandler<mmSingleRaceHandler>("mmSingleRace"),
     CreateHandler<mmSingleRoamHandler>("mmSingleRoam"),
+    CreateHandler<mmVehicleFormHandler>("mmVehicleForm"),
 
     CreateHandler<dgPhysManagerHandler>("dgPhysManager"),
 

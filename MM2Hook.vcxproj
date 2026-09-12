@@ -237,6 +237,7 @@
     <ClInclude Include="src\handlers\feature_handlers\mmRewardListHandler.h" />
     <ClInclude Include="src\handlers\feature_handlers\mmSingleRaceHandler.h" />
     <ClInclude Include="src\handlers\feature_handlers\mmSingleRoamHandler.h" />
+    <ClInclude Include="src\handlers\feature_handlers\mmVehicleFormHandler.h" />
     <ClInclude Include="src\handlers\feature_handlers\modStaticHandler.h" />
     <ClInclude Include="src\handlers\feature_handlers\pedestrianInstanceHandler.h" />
     <ClInclude Include="src\handlers\feature_handlers\PUMainHandler.h" />
@@ -769,6 +770,7 @@
     <ClCompile Include="src\handlers\feature_handlers\mmRewardListHandler.cpp" />
     <ClCompile Include="src\handlers\feature_handlers\mmSingleRaceHandler.cpp" />
     <ClCompile Include="src\handlers\feature_handlers\mmSingleRoamHandler.cpp" />
+    <ClCompile Include="src\handlers\feature_handlers\mmVehicleFormHandler.cpp" />
     <ClCompile Include="src\handlers\feature_handlers\modStaticHandler.cpp" />
     <ClCompile Include="src\handlers\feature_handlers\pedestrianInstanceHandler.cpp" />
     <ClCompile Include="src\handlers\feature_handlers\PUMainHandler.cpp" />
