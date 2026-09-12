@@ -22,6 +22,7 @@ namespace MM2
         void SetState(aiVehiclePhysicsState state);
         int GetCurrentLap() const;
         int GetLapCount() const;
+        bool IsDamagedOut() const;
 
         void Init(int id, const char* basename, bool circuitMode, int audioType);
         void Reset();
