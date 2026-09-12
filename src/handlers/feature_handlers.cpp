@@ -43,6 +43,7 @@ static init_handler g_feature_handlers[] = {
     CreateHandler<MMDMusicManagerHandler>("MMDMusicManager"),
     CreateHandler<mmExternalViewHandler>("mmExternalView"),
     CreateHandler<mmPlayerHandler>("mmPlayer"),
+    CreateHandler<mmRewardListHandler>("mmRewardList"),
     CreateHandler<mmGameHandler>("mmGame"),
     CreateHandler<mmGameMusicDataHandler>("mmGameMusicData"),
     CreateHandler<mmGameMultiHandler>("mmGameMulti"),
