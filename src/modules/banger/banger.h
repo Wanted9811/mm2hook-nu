@@ -36,7 +36,7 @@ namespace MM2
     private:
         static hook::Type<int> sm_RefAlpha;
     private:
-        short DataPack; // Contains type and variant
+        ushort DataPack; // Contains type and variant
     public:
         static hook::Type<gfxTexture*> DefaultGlowTexture;
 

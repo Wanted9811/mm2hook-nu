@@ -14,7 +14,7 @@ dgBangerData* dgBangerInstance::GetData() const                                 
 
 int dgBangerInstance::GetVariant() const
 {
-    return (unsigned short)this->DataPack >> 12;
+    return this->DataPack >> 12;
 }
 
 void dgBangerInstance::SetBangerType(unsigned short type)
