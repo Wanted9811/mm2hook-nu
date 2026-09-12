@@ -33,9 +33,21 @@ AGE_API void asCamera::Update()
     hook::Thunk<0x4A24A0>::Call<void>(this);
 }
 
+Vector2 asCamera::GetViewportPosition() const
+{
+    return _viewportPosition.get(this);
+}
+
+Vector2 asCamera::GetViewportSize() const
+{
+    return _viewportSize.get(this);
+}
+
 //lua
 void asCamera::BindLua(LuaState L) {
     LuaBinding(L).beginExtendClass<asCamera, asNode>("asCamera")
+        .addPropertyReadOnly("ViewportPosition", &GetViewportPosition)
+        .addPropertyReadOnly("ViewportSize", &GetViewportSize)
         .addFunction("SetView", &SetView)
         .addFunction("SetViewport", &SetViewport)
         .endClass();

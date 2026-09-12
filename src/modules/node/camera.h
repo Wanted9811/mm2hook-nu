@@ -51,6 +51,9 @@ namespace MM2
     class asCamera : public asNode {
     private:
         byte _buffer[0x158];
+    private:
+        static hook::Field<0x24, Vector2> _viewportPosition;
+        static hook::Field<0x2C, Vector2> _viewportSize;
     public:
         AGE_API asCamera(void);
 
@@ -59,6 +62,9 @@ namespace MM2
         AGE_API void SetView(float fov, float aspect, float nearClip, float farClip);
         AGE_API void SetViewport(float left, float top, float width, float height);
         AGE_API void Update() override;
+
+        Vector2 GetViewportPosition() const;
+        Vector2 GetViewportSize() const;
 
         //lua
         static void BindLua(LuaState L);
