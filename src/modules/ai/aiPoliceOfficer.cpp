@@ -299,15 +299,18 @@ AGE_API void aiPoliceOfficer::Reset()
 							       1.0f, 2.0f, 0.7f, 75.0f);
 	if (m_VehicleAmbient)
 	{
-		VehicleSwapped = false;
 		aiMap::GetInstance()->AddAmbient(m_VehicleAmbient);
 		this->GetCar()->GetCarAudioContainerPtr()->SilenceEngine(TRUE);
 
 		// Player collision flag gets stuck on ambient cops after pursuit ends
 		// So we resetting it to the default ambient instance flag here
 		// This fixes aiPoliceOfficer::HitMe always returning true
-		if (m_VehicleAmbient->GetInst()->GetFlags() == 33496)
-			m_VehicleAmbient->GetInst()->SetFlags(728);
+		if (VehicleSwapped)
+		{
+			if (m_VehicleAmbient->GetInst()->GetFlags() == 33496)
+				m_VehicleAmbient->GetInst()->SetFlags(728);
+			VehicleSwapped = false;
+		}
 	}
 }
 
