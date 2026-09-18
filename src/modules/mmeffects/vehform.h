@@ -28,6 +28,7 @@ namespace MM2
     public:
 		//constants
         static const int MAX_MODELS_COUNT = 128;
+        static const int MAX_WHEELS_COUNT = 8;
 
         //keybinds
         static int ShowDamageToggleKey;
@@ -68,7 +69,7 @@ namespace MM2
         modShader** DamageShaders;
         modStatic* BodyDamageModel;
         bool HasDamageTextures;
-        int dword_64;
+        int WheelCount;
     private:
         static hook::Type<gfxTexture*> SphMapTex;
     public:

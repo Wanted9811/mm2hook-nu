@@ -9,6 +9,10 @@ namespace MM2
         //call original
         hook::Thunk<0x5339E0>::Call<void>(this);
 
+        this->WheelCount = 0;
+        this->WheelModels = new modStatic*[MAX_WHEELS_COUNT];
+		this->WheelPositions = new Vector3[MAX_WHEELS_COUNT];
+
         this->MiscModelNames = new char* [MAX_MODELS_COUNT];
         this->MiscModels = new modStatic*[MAX_MODELS_COUNT];
         this->MiscModelMatrices = new Matrix34[MAX_MODELS_COUNT];
@@ -17,6 +21,18 @@ namespace MM2
 
 	AGE_API mmVehicleForm::~mmVehicleForm()
     {
+        if (this->WheelModels != nullptr)
+        {
+            delete[] this->WheelModels;
+            this->WheelModels = nullptr;
+		}
+
+        if (this->WheelPositions != nullptr)
+        {
+            delete[] this->WheelPositions;
+            this->WheelPositions = nullptr;
+		}
+
         if (this->MiscModelNames != nullptr)
         {
             for (int i = 0; i < MiscModelCount; i++)
@@ -94,18 +110,18 @@ namespace MM2
         return this->MiscModels[index];
     }
 
-    Vector3 mmVehicleForm::GetModelPosition(int index)
-    {
-        if (index < 0 || index >= this->MiscModelCount)
-            return Vector3::ORIGIN;
-        return this->MiscModelPositions[index];
-    }
-
     Matrix34 mmVehicleForm::GetModelMatrix(int index)
     {
         if (index < 0 || index >= this->MiscModelCount)
             return Matrix34::I;
         return this->MiscModelMatrices[index];
+    }
+
+    Vector3 mmVehicleForm::GetModelPosition(int index)
+    {
+        if (index < 0 || index >= this->MiscModelCount)
+            return Vector3::ORIGIN;
+        return this->MiscModelPositions[index];
     }
 
     bool mmVehicleForm::IsDamageVisible() const
@@ -115,18 +131,10 @@ namespace MM2
 
     int mmVehicleForm::GetModelId(const char* modelName) const
     {
-        string_buf<64> H("%s_H", modelName);
-        string_buf<64> M("%s_M", modelName);
-        string_buf<64> L("%s_L", modelName);
-        string_buf<64> VL("%s_VL", modelName);
-
         int modelId = -1;
         for (int i = 0; i < this->MiscModelCount; i++)
         {
-            if (!_strcmpi(this->MiscModelNames[i], H)||
-                !_strcmpi(this->MiscModelNames[i], M)||
-                !_strcmpi(this->MiscModelNames[i], L)||
-                !_strcmpi(this->MiscModelNames[i], VL))
+            if (!_strcmpi(this->MiscModelNames[i], modelName))
             {
                 modelId = i;
                 break;
@@ -140,7 +148,7 @@ namespace MM2
         int modelCount = 0;
         for (int i = 0; i < this->MiscModelCount; i++)
         {
-            string_buf<64> modelName("%s%d_H", modelGroup, modelCount);
+            string_buf<64> modelName("%s%d", modelGroup, modelCount);
             if (!_strcmpi(this->MiscModelNames[i], modelName))
             {
                 modelCount++;
@@ -388,43 +396,81 @@ namespace MM2
 
             Matrix34 outMatrix = Matrix34::I;
 
+            char prevModelName[64];
+            strcpy_s(prevModelName, "");
+
             while (_strcmpi(PKG->GetCurrentFileName(), "shaders"))
             {
                 char modelName[64];
                 strcpy_s(modelName, PKG->GetCurrentFileName());
 
-				this->MiscModelNames[this->MiscModelCount] = new char[strlen(modelName) + 1];
-                strcpy(this->MiscModelNames[this->MiscModelCount], modelName);
-                this->MiscModels[this->MiscModelCount] = modGetStatic(modelName);
-
                 char* suffix = strrchr(modelName, '_');
-                if (suffix != NULL && !_strcmpi(suffix, "_H"))
+                if (suffix != NULL)
                 {
                     *suffix = '\0';
+                    
+                    bool modelInitialized = false;
+                    bool modelHasSameName = !_strcmpi(modelName, prevModelName);
+                    if (!modelHasSameName)
+                    {
+                        strcpy_s(prevModelName, modelName);
 
-                    GetPivot(outMatrix, basename, modelName);
-                    this->MiscModelMatrices[this->MiscModelCount] = outMatrix;
-                    this->MiscModelPositions[this->MiscModelCount] = outMatrix.GetRow(3);
+                        if (!_strcmpi(modelName, "body"))
+                        {
+                            this->BodyModel = modGetStatic(PKG->GetCurrentFileName());
+                            modelInitialized = true;
+                        }
+
+                        if (!_strcmpi(modelName, "shadow"))
+                        {
+                            this->ShadowModel = modGetStatic(PKG->GetCurrentFileName());
+                            modelInitialized = true;
+                        }
+
+                        if (!_strcmpi(modelName, "bodydamage"))
+                        {
+                            this->BodyDamageModel = modGetStatic(PKG->GetCurrentFileName());
+                            modelInitialized = true;
+                        }
+
+                        string_buf<16> wheelName("whl%d", this->WheelCount);
+                        if (!_strcmpi(modelName, wheelName))
+                        {
+                            this->WheelModels[this->WheelCount] = modGetStatic(PKG->GetCurrentFileName());
+                            modelInitialized = true;
+
+                            GetPivot(outMatrix, basename, modelName);
+                            this->WheelPositions[this->WheelCount] = outMatrix.GetRow(3);
+                            this->WheelCount++;
+                        }
+
+                        if (!modelInitialized)
+                        {
+                            this->MiscModelNames[this->MiscModelCount] = new char[strlen(modelName) + 1];
+                            strcpy(this->MiscModelNames[this->MiscModelCount], modelName);
+                            this->MiscModels[this->MiscModelCount] = modGetStatic(PKG->GetCurrentFileName());
+
+                            GetPivot(outMatrix, basename, modelName);
+                            this->MiscModelMatrices[this->MiscModelCount] = outMatrix;
+                            this->MiscModelPositions[this->MiscModelCount] = outMatrix.GetRow(3);
+                            this->MiscModelCount++;
+                        }
+                    }
+                    else
+                    {
+                        PKG->Skip();
+                    }
                 }
-
-                this->MiscModelCount++;
+                else
+                {
+                    PKG->Skip();
+                }
 
                 if (this->MiscModelCount >= MAX_MODELS_COUNT)
                 {
                     Errorf("mmVehicleForm::SetShape(%s, %s) failed. Too many models in package.", basename, PKG->GetCurrentFileName());
                     break;
-				}
-            }
-
-            this->BodyModel = this->GetModel(this->GetModelId("body"));
-            this->ShadowModel = this->GetModel(this->GetModelId("shadow"));
-            this->BodyDamageModel = this->GetModel(this->GetModelId("bodydamage"));
-
-            for (int i = 0; i < 4; i++)
-            {
-                string_buf<16> whl("whl%d", i);
-                this->WheelModels[i] = this->GetModel(this->GetModelId(whl));
-                this->WheelPositions[i] = this->GetModelPosition(this->GetModelId(whl));
+                }
             }
 
             this->InitCustomLights(10);
@@ -686,18 +732,16 @@ namespace MM2
         }
 
 		//draw wheels, hubs and fenders
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < this->WheelCount; i++)
         {
-            float wheelAngle = -(fminf(fmaxf(FrontWheelsAngle, -0.5f), 0.5f));
-
-            string_buf<16> wheel("whl%d", i);
-            int wheelId = this->GetModelId(wheel);
-            auto wheelModel = this->GetModel(wheelId);
+            auto wheelModel = this->WheelModels[i];
             if (wheelModel == nullptr)
                 continue;
 
+            float wheelAngle = -(fminf(fmaxf(FrontWheelsAngle, -0.5f), 0.5f));
             Matrix34 wheelMatrix = Matrix34::I;
-            wheelMatrix.SetRow(3, this->GetModelPosition(wheelId));
+            Vector3 wheelPosition = this->WheelPositions[i];
+            wheelMatrix.SetRow(3, wheelPosition);
             if (i <= 1 || i >= 6)
                 wheelMatrix.RotateY(wheelAngle);
             wheelMatrix.Dot(this->GetMatrix());
@@ -720,7 +764,7 @@ namespace MM2
             if (fenderModel != nullptr)
             {
                 Matrix34 fenderMatrix = Matrix34::I;
-                fenderMatrix.SetRow(3, this->GetModelPosition(fenderId) - this->WheelPositions[i]);
+                fenderMatrix.SetRow(3, this->GetModelPosition(fenderId) - wheelPosition);
                 fenderMatrix.Dot(wheelMatrix);
                 gfxRenderState::SetWorldMatrix(fenderMatrix);
                 fenderModel->Draw(shaders);
