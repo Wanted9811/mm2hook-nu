@@ -326,7 +326,7 @@ AGE_API void MM2::aiPoliceOfficer::Update()
 			m_PoliceState = AIMAP->GetPoliceForce()->State(m_VehiclePhysics.GetCar(), m_FollowCar, m_FollowCarDistance);
 
 			if (m_FollowCar->GetCarSim()->GetTransmission()->GetGear() == 0 || m_VehiclePhysics.GetState() == aiVehiclePhysicsState::Backup
-				|| m_BehaviorCount == 0 || m_FollowCar->GetCarSim()->GetSpeed() < 10.0)
+				|| m_BehaviorCount == 0 || m_FollowCar->GetCarSim()->GetSpeed() < 10.0f)
 			{
 				m_PoliceState = aiPoliceState::FollowPerp;
 			}
@@ -356,19 +356,19 @@ AGE_API void MM2::aiPoliceOfficer::Update()
 				auto ics = m_VehiclePhysics.GetCar()->GetICS();
 				ics->SetVelocity(ics->GetVelocity() * 1.03f);
 			}
-
-			// Release handbrake when throttle is active
-			// This fixes a bug where handbrake is active while accelerating
-			// Which makes cops stuck trying to get out from off road areas after being completely stopped there
-			if (this->GetCar()->GetCarSim()->GetHandbrake() > 0.0f)
-			{
-				if (this->GetCar()->GetCarSim()->GetEngine()->GetThrottleInput() > 0.0f)
-					this->GetCar()->GetCarSim()->SetHandbrake(0.0f);
-			}
 		}
 		else
 		{
 			this->DetectPerpetrator();
+		}
+
+		// Release handbrake when throttle is active
+		// This fixes a bug where handbrake is active while accelerating
+		// Which makes cops stuck trying to get out from off road areas after being completely stopped there
+		if (this->GetCar()->GetCarSim()->GetHandbrake() > 0.0f)
+		{
+			if (this->GetCar()->GetCarSim()->GetEngine()->GetThrottleInput() > 0.0f)
+				this->GetCar()->GetCarSim()->SetHandbrake(0.0f);
 		}
 
 		// did we damage out?
@@ -446,7 +446,7 @@ AGE_API void MM2::aiPoliceOfficer::Update()
 	}
 	
 	// check if we've fallen and can't get up
-	if (this->m_VehiclePhysics.GetCar()->GetICS()->GetPosition().Y < -200.0)
+	if (this->m_VehiclePhysics.GetCar()->GetICS()->GetPosition().Y < -200.0f)
 	{
 		Warningf("Police Officer #%d, Has fallen through the geometry.", m_ID);
 		this->Reset();
