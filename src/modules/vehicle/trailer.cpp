@@ -87,12 +87,24 @@ namespace MM2
 
         Matrix34 diffMatrix;
 
-        if (GetPivot(diffMatrix, basename, "trailer_twhl4")) {
+        if (GetPivot(diffMatrix, basename, "trailer_twhl4"))
+        {
             GetCarSim()->TrailerBackBackLeftWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(2)->GetCenter();
         }
 
-        if (GetPivot(diffMatrix, basename, "trailer_twhl5")) {
+        if (GetPivot(diffMatrix, basename, "trailer_twhl5"))
+        {
             GetCarSim()->TrailerBackBackRightWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(3)->GetCenter();
+        }
+
+        if (GetPivot(diffMatrix, basename, "trailer_twhl6"))
+        {
+            GetCarSim()->TrailerFrontFrontLeftWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(0)->GetCenter();
+        }
+
+        if (GetPivot(diffMatrix, basename, "trailer_twhl7"))
+        {
+            GetCarSim()->TrailerFrontFrontRightWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(1)->GetCenter();
         }
     }
 
@@ -154,8 +166,13 @@ namespace MM2
         }
         else
         {
-            Vector3 whlPosDiff[2] = { this->Trailer->GetCarSim()->TrailerBackBackLeftWheelPosDiff, this->Trailer->GetCarSim()->TrailerBackBackRightWheelPosDiff };
-            whlMatrix.Set(this->Trailer->GetWheel(num - 2)->GetMatrix());
+            Vector3 whlPosDiff[4] = {
+                this->Trailer->GetCarSim()->TrailerBackBackLeftWheelPosDiff,
+                this->Trailer->GetCarSim()->TrailerBackBackRightWheelPosDiff,
+                this->Trailer->GetCarSim()->TrailerFrontFrontLeftWheelPosDiff,
+                this->Trailer->GetCarSim()->TrailerFrontFrontRightWheelPosDiff, };
+            int id = (num < 6) ? (num - 2) : (num - 6);
+            whlMatrix.Set(this->Trailer->GetWheel(id)->GetMatrix());
             whlMatrix.SetRow(3, whlMatrix.GetRow(3) + this->Trailer->GetInertialCS()->GetMatrix().Transform3x3(whlPosDiff[num - 4]));
         }
 
@@ -164,7 +181,6 @@ namespace MM2
 
     Matrix34 vehTrailerInstance::GetWheelShadowMatrix(int num, const Matrix34& shadowMatrix)
     {
-        Vector3 extraWhlPosDiff[2] = { this->Trailer->GetCarSim()->TrailerBackBackLeftWheelPosDiff, this->Trailer->GetCarSim()->TrailerBackBackRightWheelPosDiff };
         Matrix34 whlShadowMatrix = Matrix34();
         whlShadowMatrix.Identity();
 
@@ -178,7 +194,13 @@ namespace MM2
         }
         else
         {
-            auto wheel = this->Trailer->GetWheel(num - 2);
+            Vector3 extraWhlPosDiff[4] = {
+                this->Trailer->GetCarSim()->TrailerBackBackLeftWheelPosDiff,
+                this->Trailer->GetCarSim()->TrailerBackBackRightWheelPosDiff,
+                this->Trailer->GetCarSim()->TrailerFrontFrontLeftWheelPosDiff,
+                this->Trailer->GetCarSim()->TrailerFrontFrontRightWheelPosDiff, };
+			int id = (num < 6) ? (num - 2) : (num - 6);
+            auto wheel = this->Trailer->GetWheel(id);
             whlShadowMatrix.SetRow(3, wheel->GetCenter() + extraWhlPosDiff[num - 4]);
             whlShadowMatrix.Rotate(whlShadowMatrix.GetRow(0), wheel->GetAccumulatedRotation());
             whlShadowMatrix.RotateY(wheel->GetSteerAmount());
@@ -296,10 +318,18 @@ namespace MM2
             trailerGeom->DrawNoGlass(shaders);
 
         //get wheels
-        vehWheel* wheels[6] = { trailer->GetWheel(0), trailer->GetWheel(1), trailer->GetWheel(2), trailer->GetWheel(3), trailer->GetWheel(2), trailer->GetWheel(3) };
+        vehWheel* wheels[8] = {
+            trailer->GetWheel(0),
+            trailer->GetWheel(1),
+            trailer->GetWheel(2),
+            trailer->GetWheel(3),
+            trailer->GetWheel(2),
+            trailer->GetWheel(3),
+            trailer->GetWheel(0),
+            trailer->GetWheel(1), };
 
-        //draw (s)whl0-5
-        for (int i = 0; i < 6; i++)
+        //draw (s)whl0-7
+        for (int i = 0; i < 8; i++)
         {
             string_buf<16> swhl("tswhl%d", i);
             string_buf<16> whl("twhl%d", i);
@@ -369,10 +399,18 @@ namespace MM2
                 model->DrawShadowed(shaders, intensity);
 
                 //get wheel ids
-                vehWheel* wheels[6] = { trailer->GetWheel(0), trailer->GetWheel(1), trailer->GetWheel(2), trailer->GetWheel(3), trailer->GetWheel(2), trailer->GetWheel(3) };
+                vehWheel* wheels[8] = {
+                    trailer->GetWheel(0),
+                    trailer->GetWheel(1),
+                    trailer->GetWheel(2),
+                    trailer->GetWheel(3),
+                    trailer->GetWheel(2),
+                    trailer->GetWheel(3),
+                    trailer->GetWheel(0),
+                    trailer->GetWheel(1), };
 
                 //draw wheels
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < 8; i++)
                 {
                     string_buf<16> whl("twhl%d", i);
                     int whlId = this->GetGeomId(whl);
@@ -575,10 +613,18 @@ namespace MM2
             trailerGeom->DrawReflected(shaders, this->GetRoomId(), trailerMatrix, intensity);
 
         //get trailer wheels
-        vehWheel* wheels[6] = { trailer->GetWheel(0), trailer->GetWheel(1), trailer->GetWheel(2), trailer->GetWheel(3), trailer->GetWheel(2), trailer->GetWheel(3) };
+        vehWheel* wheels[8] = {
+            trailer->GetWheel(0),
+            trailer->GetWheel(1),
+            trailer->GetWheel(2),
+            trailer->GetWheel(3),
+            trailer->GetWheel(2),
+            trailer->GetWheel(3),
+            trailer->GetWheel(0),
+            trailer->GetWheel(1), };
 
-        //draw (s)whl0-5
-        for (int i = 0; i < 6; i++)
+        //draw (s)whl0-7
+        for (int i = 0; i < 8; i++)
         {
             string_buf<16> swhl("tswhl%d", i);
             string_buf<16> whl("twhl%d", i);

@@ -96,6 +96,8 @@ namespace MM2
         Vector3 fndr3offset;
         Vector3 fndr4offset;
         Vector3 fndr5offset;
+        Vector3 fndr6offset;
+        Vector3 fndr7offset;
         fxDamage3D* damage3D;
         mmDamage* mm1Damage;
         mmLightDamage* lightDamage;

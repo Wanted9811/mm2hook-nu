@@ -223,7 +223,7 @@ namespace MM2
 
     Matrix34 aiVehicleInstance::GetWheelMatrix(int num)
     {
-        Matrix34 whlMatrix = Matrix34();
+        Matrix34 whlMatrix = Matrix34::I;
 
         auto active = (aiVehicleActive*)this->GetEntity();
         if (active != nullptr)
@@ -234,15 +234,15 @@ namespace MM2
             }
             else
             {
-                auto wheel = active->GetWheel(num - 2);
+                int id = (num < 6) ? (num - 2) : (num - 6);
+                auto wheel = active->GetWheel(id);
                 whlMatrix.Set(wheel->GetMatrix());
-                whlMatrix.SetRow(3, whlMatrix.GetRow(3) + this->Spline->GetMatrix().Transform3x3(this->GetData()->GetWheelPosition(num) - wheel->GetPosition()));
+                whlMatrix.SetRow(3, whlMatrix.GetRow(3) + this->Spline->GetMatrix().Transform3x3(this->GetWheelPosition(num) - wheel->GetPosition()));
             }
         }
         else
         {
-            whlMatrix.Identity();
-            whlMatrix.SetRow(3, this->GetData()->GetWheelPosition(num));
+            whlMatrix.SetRow(3, this->GetWheelPosition(num));
             whlMatrix.RotateX(-this->Spline->GetTireRotation());
             whlMatrix.Dot(this->Spline->GetMatrix());
         }
@@ -252,8 +252,7 @@ namespace MM2
 
     Matrix34 aiVehicleInstance::GetFenderMatrix(int num)
     {
-        Matrix34 fndrMatrix = Matrix34();
-        fndrMatrix.Identity();
+        Matrix34 fndrMatrix = Matrix34::I;
 
         Matrix34 carMatrix = this->Spline->GetMatrix();
         fndrMatrix.SetRow(1, carMatrix.GetRow(1));
@@ -272,8 +271,7 @@ namespace MM2
 
     Matrix34 aiVehicleInstance::GetWheelShadowMatrix(int num, const Matrix34& shadowMatrix)
     {
-        Matrix34 whlShadowMatrix = Matrix34();
-        whlShadowMatrix.Identity();
+        Matrix34 whlShadowMatrix = Matrix34::I;
 
         auto active = (aiVehicleActive*)this->GetEntity();
         if (active != nullptr)
@@ -284,19 +282,28 @@ namespace MM2
             }
             else
             {
-                auto wheel = active->GetWheel(num - 2);
+                int id = (num < 6) ? (num - 2) : (num - 6);
+                auto wheel = active->GetWheel(id);
                 whlShadowMatrix.SetRow(3, wheel->GetPosition());
-                whlShadowMatrix.SetRow(3, whlShadowMatrix.GetRow(3) + (this->GetData()->GetWheelPosition(num) - wheel->GetPosition()));
+                whlShadowMatrix.SetRow(3, whlShadowMatrix.GetRow(3) + (this->GetWheelPosition(num) - wheel->GetPosition()));
             }
         }
         else
         {
-            whlShadowMatrix.SetRow(3, this->GetData()->GetWheelPosition(num));
+            whlShadowMatrix.SetRow(3, this->GetWheelPosition(num));
             whlShadowMatrix.RotateX(-this->Spline->GetTireRotation());
         }
 
         whlShadowMatrix.Dot(shadowMatrix);
         return whlShadowMatrix;
+    }
+
+    Matrix34 aiVehicleInstance::GetFenderShadowMatrix(int num, const Matrix34& shadowMatrix)
+    {
+        Matrix34 fndrShadowMatrix = Matrix34::I;
+        fndrShadowMatrix.SetRow(3, FndrOffsets[num] + this->GetWheelPosition(num));
+        fndrShadowMatrix.Dot(shadowMatrix);
+        return fndrShadowMatrix;
     }
 
     ltLight* aiVehicleInstance::GetCustomLight(int lightType, int index)
@@ -313,16 +320,27 @@ namespace MM2
         return this->CustomLightPositions[lightType][index];
     }
 
+    Vector3 aiVehicleInstance::GetWheelPosition(int num)
+    {
+        if (num < 0 || num >= 8)
+            return Vector3::ORIGIN;
+
+        if (num < 6)
+            return this->GetData()->GetWheelPosition(num);
+        else
+            return this->ExtraFrontWheelPositions[num - 6];
+    }
+
     Vector3 aiVehicleInstance::GetFenderOffset(int num) const
     {
-        if (num < 0 || num >= 6)
+        if (num < 0 || num >= 8)
             return Vector3::ORIGIN;
         return this->FndrOffsets[num];
 	}
 
     void aiVehicleInstance::SetFenderOffset(int num, const Vector3& offset)
     {
-        if (num < 0 || num >= 6)
+        if (num < 0 || num >= 8)
             return;
         this->FndrOffsets[num] = offset;
 	}
@@ -395,16 +413,29 @@ namespace MM2
             }
         }
 
+        //load extra front wheel positions
+        for (int i = 0; i < 2; i++)
+        {
+            string_buf<16> whl("whl%d", i + 6);
+            auto whlGeom = this->GetGeom(3, this->GetGeomId(whl));
+            if (whlGeom == nullptr)
+                continue;
+
+            Matrix34 outMatrix = Matrix34::I;
+            GetPivot(outMatrix, basename, whl);
+            this->ExtraFrontWheelPositions[i] = outMatrix.GetRow(3);
+        }
+
 		//load FNDR offsets
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 8; i++)
         {
             string_buf<16> fndr("fndr%d", i);
 			auto fndrGeom = this->GetGeom(3, this->GetGeomId(fndr));
             if (fndrGeom == nullptr)
 				continue;
 
-			Vector3 wheelPos = this->GetData()->GetWheelPosition(i);
-            Matrix34 outMatrix;
+			Vector3 wheelPos = this->GetWheelPosition(i);
+            Matrix34 outMatrix = Matrix34::I;
             GetPivot(outMatrix, basename, fndr);
             this->FndrOffsets[i] = outMatrix.GetRow(3) - wheelPos;
             if (i < 2) this->FndrOffsets[i].Y += 0.025f; // Same as in vanilla
@@ -492,8 +523,8 @@ namespace MM2
         //draw wheels and fenders (only in H LOD)
         if (lod == 3)
         {
-			//FNDR0-5
-            for (int i = 0; i < 6; i++)
+			//FNDR0-7
+            for (int i = 0; i < 8; i++)
             {
 				string_buf<16> fndr("fndr%d", i);
                 int fndrId = this->GetGeomId(fndr);
@@ -504,8 +535,8 @@ namespace MM2
 				}
             }
 
-            //(S)WHL0-5
-            for (int i = 0; i < 6; i++)
+            //(S)WHL0-7
+            for (int i = 0; i < 8; i++)
             {
                 string_buf<16> swhl("swhl%d", i);
                 string_buf<16> whl("whl%d", i);
@@ -593,8 +624,20 @@ namespace MM2
                     //plightoff
                     DrawPartShadowed(3, this->GetGeomId("plightoff"), shadowMatrix, shaders, intensity);
 
+                //draw fenders
+                for (int i = 0; i < 8; i++)
+                {
+                    string_buf<16> fndr("fndr%d", i);
+                    int fndrGeomId = this->GetGeomId(fndr);
+                    auto fndrGeom = this->GetGeom(3, fndrGeomId);
+                    if (fndrGeom != nullptr)
+                    {
+                        DrawPartShadowed(3, fndrGeomId, this->GetFenderShadowMatrix(i, shadowMatrix), shaders, intensity);
+                    }
+                }
+
                 //draw wheels
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < 8; i++)
                 {
                     string_buf<16> whl("whl%d", i);
                     int whlGeomId = this->GetGeomId(whl);
@@ -768,8 +811,20 @@ namespace MM2
             //plightoff
             DrawPartReflected(3, this->GetGeomId("plightoff"), vehicleMatrix, shaders, intensity, vehCarModel::PartReflections);
 
-        //draw (S)WHL0-5
-        for (int i = 0; i < 6; i++)
+        //FNDR0-7
+        for (int i = 0; i < 8; i++)
+        {
+            string_buf<16> fndr("fndr%d", i);
+            int fndrId = this->GetGeomId(fndr);
+            auto fndrGeom = this->GetGeom(3, fndrId);
+            if (fndrGeom != nullptr)
+            {
+                DrawPartReflected(3, fndrId, this->GetFenderMatrix(i), shaders, intensity, vehCarModel::PartReflections);
+            }
+        }
+
+        //draw (S)WHL0-7
+        for (int i = 0; i < 8; i++)
         {
             string_buf<16> swhl("swhl%d", i);
             string_buf<16> whl("whl%d", i);

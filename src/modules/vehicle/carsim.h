@@ -76,6 +76,11 @@ namespace MM2
         Vector3 BackBackRightWheelPosDiff;
         Vector3 TrailerBackBackLeftWheelPosDiff;
         Vector3 TrailerBackBackRightWheelPosDiff;
+        //These are the position differences from (WHL7-WHL1) and (WHL6-WHL0) / (TWHL7-TWHL1) and (TWHL6-TWHL0) for trailers
+        Vector3 FrontFrontLeftWheelPosDiff;
+        Vector3 FrontFrontRightWheelPosDiff;
+        Vector3 TrailerFrontFrontLeftWheelPosDiff;
+        Vector3 TrailerFrontFrontRightWheelPosDiff;
     public:
         float GetBoundFriction() const;
         void SetBoundFriction(float friction);
@@ -145,5 +150,5 @@ namespace MM2
         static void BindLua(LuaState L);
     };
 
-    ASSERT_SIZEOF(vehCarSim, 0x1560 + 0xC + 0xC + 0xC + 0xC); //+4 extra fields
+    ASSERT_SIZEOF(vehCarSim, 0x1560 + (0xC * 4) + (0xC * 4)); //+8 extra fields
 }

@@ -8,9 +8,8 @@ using namespace MM2;
 
 void vehCarSimHandler::Install()
 {
-    InstallPatch({ 0x90 }, {
-        0x42BB4B + 1, // Change size of vehCarSim on allocation
-    });
+    // Change size of vehCarSim on allocation
+    mem::write(0x42BB4B + 1, sizeof(vehCarSim));
 
     InstallCallback("vehCarSim::Init", "Use our own init function.",
         &vehCarSim::Init, {

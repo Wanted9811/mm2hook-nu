@@ -214,8 +214,13 @@ namespace MM2
         }
         else
         {
-            Vector3 whlPosDiff[2] = { this->carSim->BackBackLeftWheelPosDiff, this->carSim->BackBackRightWheelPosDiff };
-            whlMatrix.Set(this->carSim->GetWheel(num - 2)->GetMatrix());
+            Vector3 whlPosDiff[4] = {
+                this->carSim->BackBackLeftWheelPosDiff,
+                this->carSim->BackBackRightWheelPosDiff,
+                this->carSim->FrontFrontLeftWheelPosDiff,
+                this->carSim->FrontFrontRightWheelPosDiff };
+            int id = (num < 6) ? (num - 2) : (num - 6);
+            whlMatrix.Set(this->carSim->GetWheel(id)->GetMatrix());
             whlMatrix.SetRow(3, whlMatrix.GetRow(3) + this->GetWorldMatrix().Transform3x3(whlPosDiff[num - 4]));
         }
 
@@ -230,7 +235,7 @@ namespace MM2
         Matrix34 carMatrix = this->GetWorldMatrix();
         fndrMatrix.SetRow(1, carMatrix.GetRow(1));
 
-        Vector3 fndrOffsets[6] = { fndr0offset, fndr1offset, fndr2offset, fndr3offset, fndr4offset, fndr5offset };
+        Vector3 fndrOffsets[8] = { fndr0offset, fndr1offset, fndr2offset, fndr3offset, fndr4offset, fndr5offset, fndr6offset, fndr7offset };
 
         Matrix34 whlMatrix = this->GetWheelMatrix(num);
         fndrMatrix.SetRow(0, whlMatrix.GetRow(0));
@@ -246,7 +251,6 @@ namespace MM2
 
     Matrix34 vehCarModel::GetWheelShadowMatrix(int num, const Matrix34& shadowMatrix)
     {
-        Vector3 extraWhlPosDiff[2] = { this->carSim->BackBackLeftWheelPosDiff, this->carSim->BackBackRightWheelPosDiff };
         Matrix34 whlShadowMatrix = Matrix34();
         whlShadowMatrix.Identity();
 
@@ -261,7 +265,13 @@ namespace MM2
         }
         else
         {
-            auto wheel = this->carSim->GetWheel(num - 2);
+            Vector3 extraWhlPosDiff[4] = {
+                this->carSim->BackBackLeftWheelPosDiff,
+                this->carSim->BackBackRightWheelPosDiff,
+                this->carSim->FrontFrontLeftWheelPosDiff,
+                this->carSim->FrontFrontRightWheelPosDiff };
+            int id = (num < 6) ? (num - 2) : (num - 6);
+            auto wheel = this->carSim->GetWheel(id);
             whlShadowMatrix.SetRow(3, wheel->GetCenter() + extraWhlPosDiff[num - 4]);
             whlShadowMatrix.Rotate(whlShadowMatrix.GetRow(0), wheel->GetAccumulatedRotation());
             whlShadowMatrix.RotateY(wheel->GetSteerAmount());
@@ -278,8 +288,7 @@ namespace MM2
         Matrix34 fndrShadowMatrix = Matrix34();
         fndrShadowMatrix.Identity();
 
-        Vector3 fndrOffsets[6] = { fndr0offset, fndr1offset, fndr2offset, fndr3offset, fndr4offset, fndr5offset };
-        Vector3 extraWhlPosDiff[2] = { this->carSim->BackBackLeftWheelPosDiff, this->carSim->BackBackRightWheelPosDiff };
+        Vector3 fndrOffsets[8] = { fndr0offset, fndr1offset, fndr2offset, fndr3offset, fndr4offset, fndr5offset, fndr6offset, fndr7offset };
 
         if (num < 4)
         {
@@ -291,7 +300,13 @@ namespace MM2
         }
         else
         {
-            auto wheel = this->carSim->GetWheel(num - 2);
+            Vector3 extraWhlPosDiff[4] = {
+                this->carSim->BackBackLeftWheelPosDiff,
+                this->carSim->BackBackRightWheelPosDiff,
+                this->carSim->FrontFrontLeftWheelPosDiff,
+                this->carSim->FrontFrontRightWheelPosDiff };
+            int id = (num < 6) ? (num - 2) : (num - 6);
+            auto wheel = this->carSim->GetWheel(id);
             fndrShadowMatrix.SetRow(3, fndrOffsets[num] + extraWhlPosDiff[num - 4]);
             fndrShadowMatrix.RotateY(wheel->GetSteerAmount());
             fndrShadowMatrix.Rotate(wheel->GetMatrix().GetRow(2), wheel->GetWobbleAmount());
@@ -591,7 +606,7 @@ namespace MM2
 
                 int ejectPackage = (wheelStatusFlag | hubStatusFlag | fenderStatusFlag);
 
-                int ii = 3 * (irand() % 2);
+                int ii = 3 * (irand() % 4);
 
                 int extraWheelStatusFlag = 1 << (ii + 12);
                 int extraHubStatusFlag = 1 << (ii + 13);
@@ -632,7 +647,7 @@ namespace MM2
 
                 int ejectPackage2 = (wheelStatusFlag2 | hubStatusFlag2 | fenderStatusFlag2);
 
-                int iii = 3 * (irand() % 2);
+                int iii = 3 * (irand() % 4);
 
                 int extraWheelStatusFlag = 1 << (iii + 12);
                 int extraHubStatusFlag = 1 << (iii + 13);
@@ -899,6 +914,18 @@ namespace MM2
             GetPivot(outMatrix, basename, "fndr5");
             this->fndr5offset = outMatrix.GetRow(3) - this->carSim->GetWheel(3)->GetCenter() - this->carSim->BackBackRightWheelPosDiff;
         }
+        if (this->GetGeom(3, this->GetGeomId("fndr6")) != nullptr)
+        {
+            Matrix34 outMatrix = Matrix34::I;
+            GetPivot(outMatrix, basename, "fndr6");
+            this->fndr6offset = outMatrix.GetRow(3) - this->carSim->GetWheel(0)->GetCenter() - this->carSim->FrontFrontLeftWheelPosDiff;
+        }
+        if (this->GetGeom(3, this->GetGeomId("fndr7")) != nullptr)
+        {
+            Matrix34 outMatrix = Matrix34::I;
+            GetPivot(outMatrix, basename, "fndr7");
+            this->fndr7offset = outMatrix.GetRow(3) - this->carSim->GetWheel(1)->GetCenter() - this->carSim->FrontFrontRightWheelPosDiff;
+        }
 
         //create gen breakables
         this->genBreakableMgr = new vehBreakableMgr();
@@ -942,7 +969,13 @@ namespace MM2
         InitBreakable(this->wheelBreakableMgr, basename, "whl5", 1 << 15);
         InitBreakable(this->wheelBreakableMgr, basename, "hub5", 1 << 16);
         InitBreakable(this->wheelBreakableMgr, basename, "fndr5", 1 << 17);
-        InitBreakable(this->wheelBreakableMgr, basename, "engine", 1 << 18);
+        InitBreakable(this->wheelBreakableMgr, basename, "whl6", 1 << 18);
+        InitBreakable(this->wheelBreakableMgr, basename, "hub6", 1 << 19);
+        InitBreakable(this->wheelBreakableMgr, basename, "fndr6", 1 << 20);
+        InitBreakable(this->wheelBreakableMgr, basename, "whl7", 1 << 21);
+        InitBreakable(this->wheelBreakableMgr, basename, "hub7", 1 << 22);
+        InitBreakable(this->wheelBreakableMgr, basename, "fndr7", 1 << 23);
+        InitBreakable(this->wheelBreakableMgr, basename, "engine", 1 << 24);
 
         //load trailer hitch offset
         auto hitchGeom = this->GetGeom(3, this->GetGeomId("trailer_hitch"));
@@ -1081,12 +1114,20 @@ namespace MM2
 
         //get wheels
         auto carSim = this->carSim;
-        vehWheel* wheels[6] = { carSim->GetWheel(0), carSim->GetWheel(1), carSim->GetWheel(2), carSim->GetWheel(3), carSim->GetWheel(2), carSim->GetWheel(3) };
+        vehWheel* wheels[8] = {
+            carSim->GetWheel(0),
+            carSim->GetWheel(1),
+            carSim->GetWheel(2),
+            carSim->GetWheel(3),
+            carSim->GetWheel(2),
+            carSim->GetWheel(3),
+            carSim->GetWheel(0),
+            carSim->GetWheel(1) };
 
         //draw fenders
         if (lod == 3)
         {
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 8; i++)
             {
                 string_buf<16> fndr("fndr%d", i);
                 int fndrId = this->GetGeomId(fndr);
@@ -1102,7 +1143,7 @@ namespace MM2
         //draw wheels and hubs
         if (lod >= 1)
         {
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 8; i++)
             {
                 auto wheel = wheels[i];
 
@@ -1181,7 +1222,7 @@ namespace MM2
             DrawPart(lod, this->GetGeomId("axle1"), GetPartWobbleMatrix(axleRearMatrix, axleRear->GetLeftWheel()), shaders);
                 
             //engine
-            if ((this->wheelBrokenStatus & 0x40000) != 0)
+            if ((this->wheelBrokenStatus & (1 << 24)) != 0)
             {
                 auto engineMatrixPtr = this->carSim->GetEngine()->GetVisualMatrixPtr();
                 if(engineMatrixPtr != nullptr)
@@ -1258,10 +1299,18 @@ namespace MM2
 
                 //get wheels
                 auto carSim = this->carSim;
-                vehWheel* wheels[6] = { carSim->GetWheel(0), carSim->GetWheel(1), carSim->GetWheel(2), carSim->GetWheel(3), carSim->GetWheel(2), carSim->GetWheel(3) };
+                vehWheel* wheels[8] = {
+                    carSim->GetWheel(0),
+                    carSim->GetWheel(1),
+                    carSim->GetWheel(2),
+                    carSim->GetWheel(3),
+                    carSim->GetWheel(2),
+                    carSim->GetWheel(3),
+                    carSim->GetWheel(0),
+                    carSim->GetWheel(1) };
 
                 //draw wheels, hubs and fenders
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < 8; i++)
                 {
                     auto wheel = wheels[i];
                     int whlStatusFlag = 1 << (i * 3);
@@ -1343,7 +1392,7 @@ namespace MM2
                 //engine
                 int engineGeomId = this->GetGeomId("engine");
                 auto engineGeom = this->GetGeom(3, engineGeomId);
-                if (engineGeom != nullptr && (this->wheelBrokenStatus & 0x40000) != 0)
+                if (engineGeom != nullptr && (this->wheelBrokenStatus & (1 << 24)) != 0)
                 {
                     auto engineMatrixPtr = this->carSim->GetEngine()->GetVisualMatrixPtr();
                     if (engineMatrixPtr != nullptr)
@@ -1642,10 +1691,18 @@ namespace MM2
 
         //get wheels
         auto carSim = this->carSim;
-        vehWheel* wheels[6] = { carSim->GetWheel(0), carSim->GetWheel(1), carSim->GetWheel(2), carSim->GetWheel(3), carSim->GetWheel(2), carSim->GetWheel(3) };
+        vehWheel* wheels[8] = {
+            carSim->GetWheel(0),
+            carSim->GetWheel(1),
+            carSim->GetWheel(2),
+            carSim->GetWheel(3),
+            carSim->GetWheel(2),
+            carSim->GetWheel(3),
+            carSim->GetWheel(0),
+            carSim->GetWheel(1) };
 
         //draw fenders
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 8; i++)
         {
             string_buf<16> fndr("fndr%d", i);
             int fndrId = this->GetGeomId(fndr);
@@ -1658,7 +1715,7 @@ namespace MM2
         }
 
         //draw wheels and hubs
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 8; i++)
         {
             auto wheel = wheels[i];
 
@@ -1735,7 +1792,7 @@ namespace MM2
         DrawPartReflected(3, this->GetGeomId("axle1"), GetPartWobbleMatrix(axleRearMatrix, axleRear->GetLeftWheel()), shaders, intensity, vehCarModel::PartReflections);
 
         //engine
-        if ((this->wheelBrokenStatus & 0x40000) != 0)
+        if ((this->wheelBrokenStatus & (1 << 24)) != 0)
         {
             auto engineMatrixPtr = this->carSim->GetEngine()->GetVisualMatrixPtr();
             if (engineMatrixPtr != nullptr)
@@ -1879,12 +1936,20 @@ namespace MM2
 
         //get wheels
         auto carSim = this->carSim;
-        vehWheel* wheels[6] = { carSim->GetWheel(0), carSim->GetWheel(1), carSim->GetWheel(2), carSim->GetWheel(3), carSim->GetWheel(2), carSim->GetWheel(3) };
+        vehWheel* wheels[8] = {
+            carSim->GetWheel(0),
+            carSim->GetWheel(1),
+            carSim->GetWheel(2),
+            carSim->GetWheel(3),
+            carSim->GetWheel(2),
+            carSim->GetWheel(3),
+            carSim->GetWheel(0),
+            carSim->GetWheel(1) };
 
         //draw fenders
         if (lod == 3)
         {
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 8; i++)
             {
                 string_buf<16> fndr("fndr%d", i);
                 int fndrId = this->GetGeomId(fndr);
@@ -1900,7 +1965,7 @@ namespace MM2
         //draw wheels and hubs
         if (lod >= 1)
         {
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 8; i++)
             {
                 auto wheel = wheels[i];
 
@@ -1979,7 +2044,7 @@ namespace MM2
             DrawPart(lod, this->GetGeomId("axle1"), GetPartWobbleMatrix(axleRearMatrix, axleRear->GetLeftWheel()), shaders);
 
             //engine
-            if ((this->wheelBrokenStatus & 0x40000) != 0)
+            if ((this->wheelBrokenStatus & (1 << 24)) != 0)
             {
                 auto engineMatrixPtr = this->carSim->GetEngine()->GetVisualMatrixPtr();
                 if (engineMatrixPtr != nullptr)

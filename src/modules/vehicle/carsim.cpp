@@ -209,12 +209,24 @@ AGE_API void vehCarSim::Init(const char* basename, phColliderJointed* colliderPt
     // We've expanded this class. Now for *our new stuff*
     Matrix34 diffMatrix;
             
-    if (GetPivot(diffMatrix, basename, "whl4")) {
+    if (GetPivot(diffMatrix, basename, "whl4"))
+    {
         BackBackLeftWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(2)->GetCenter();
     }
 
-    if (GetPivot(diffMatrix, basename, "whl5")) {
+    if (GetPivot(diffMatrix, basename, "whl5"))
+    {
         BackBackRightWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(3)->GetCenter();
+    }
+
+    if (GetPivot(diffMatrix, basename, "whl6"))
+    {
+        FrontFrontLeftWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(0)->GetCenter();
+    }
+
+    if (GetPivot(diffMatrix, basename, "whl7"))
+    {
+        FrontFrontRightWheelPosDiff = diffMatrix.GetRow(3) - GetWheel(1)->GetCenter();
     }
 }
 
