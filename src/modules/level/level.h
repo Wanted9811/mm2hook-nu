@@ -23,7 +23,7 @@ namespace MM2
     {
         Unknown = 0x1,
         Subterranean = 0x2,
-        HasWater = 0x4,
+        Water = 0x4,
         Road = 0x8,
         Intersection = 0x10,
         SpecialBound = 0x20, //Might actually be instance

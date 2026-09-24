@@ -84,11 +84,12 @@ void mmSingleRoamHandler::EscapeDeepWater() {
     auto player = singleRoam->GetPlayer();
     auto car = player->GetCar();
     auto carsim = car->GetCarSim();
-    auto carPos = car->GetModel()->GetPosition();
+    auto model = car->GetModel();
     auto level = lvlLevel::GetSingleton();
 
-    if (level->GetRoomInfo(car->GetModel()->GetRoomId())->Flags & static_cast<int>(RoomFlags::HasWater) &&
-        level->GetWaterLevel(car->GetModel()->GetRoomId()) > carsim->GetWorldMatrix()->m31) {
+    if (level->GetWaterLevel(model->GetRoomId()) > carsim->GetWorldMatrix()->m31 ||
+        (level->GetRoomInfo(model->GetRoomId())->Flags & static_cast<int>(RoomFlags::Water) && !carsim->OnGround()))
+    {
         if (cfgResetToNearestLocation.Get()) {
             ResetToNearestLocation();
         }
