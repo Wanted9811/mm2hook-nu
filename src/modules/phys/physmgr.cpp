@@ -311,7 +311,7 @@ int dgPhysManager::GetActiveRoomCount() const
 
 int dgPhysManager::GetActiveRoomId(int index) const
 {
-    if (index > 20 || index < 0)
+    if (index >= 20 || index < 0)
         return -1;
     return this->ActiveRoomIds[index];
 }
