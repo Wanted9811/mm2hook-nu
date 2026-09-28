@@ -382,6 +382,7 @@ namespace MM2
         auto PKG = new modPackage();
         if (PKG->Open("geometry", basename))
         {
+            this->SetName(basename);
             gfxTexture::sm_Allow32.set(true);
 
             mmVehicleForm::ShowDamage = false;
@@ -624,13 +625,19 @@ namespace MM2
         //enable alpha cutoff
         byte alphaRef = gfxRenderState::GetAlphaRef();
         byte alphaFunc = gfxRenderState::GetAlphaFunc();
-        gfxRenderState::SetAlphaRef(100);
-        gfxRenderState::SetAlphaFunc(D3DCMP_GREATER);
+
+        //skip alpha cutoff for the Panoz GTR-1 Secret Shadow paintjob
+        bool secretShadow = !_strcmpi(this->GetName(), "vppanozgt") && variant == 4;
+        if (!secretShadow)
+        {
+            gfxRenderState::SetAlphaRef(100);
+            gfxRenderState::SetAlphaFunc(D3DCMP_GREATER);
+        }
 
 		//draw body without glass
         auto bodyModel = (ShowDamage && vehCarModel::Enable3DDamage && this->BodyDamageModel != nullptr) ? this->BodyDamageModel : this->BodyModel;
         if (bodyModel != nullptr)
-            bodyModel->DrawNoGlass(shaders);
+            secretShadow ? bodyModel->DrawNoAlpha(shaders) : bodyModel->DrawNoGlass(shaders);
 
         //draw variants
         string_buf<16> variantName("variant%d", variant);
@@ -810,7 +817,7 @@ namespace MM2
 
 		//draw body glass
         if (bodyModel != nullptr)
-            bodyModel->DrawGlass(shaders);
+            secretShadow ? bodyModel->DrawAlpha(shaders) : bodyModel->DrawGlass(shaders);
 
 		//draw lights when damage is not shown
         if (!this->IsDamageVisible())
