@@ -1840,7 +1840,7 @@ namespace MM2
 
         //vppanozgt hack... use full alpha and disable ZWrite for paintjob 4
         int prevAlphaRef = gfxRenderState::GetAlphaRef();
-        int prevZWriteEnable = gfxRenderState::GetZWriteEnabled();
+        bool prevZWriteEnable = gfxRenderState::GetZWriteEnabled();
 
         //get cull mode
         auto prevCullMode = gfxRenderState::GetCullMode();
