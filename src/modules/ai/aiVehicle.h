@@ -49,7 +49,7 @@ namespace MM2
     private:
         Vector3 getSurfaceColorLua(modStatic* model);
     public:
-        ANGEL_ALLOCATOR
+        LEVEL_ALLOCATOR
 
         AGE_API aiVehicleInstance(aiVehicleSpline* spline, char* basename);
 
