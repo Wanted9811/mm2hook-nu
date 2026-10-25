@@ -441,6 +441,7 @@ namespace MM2
             .addFunction("HasSubwayLine", &HasSubwayLine)
             .addFunction("GetHeading", &GetHeading)
             .addFunction("IsPosOnRoad", &luaIsPosOnRoad)
+            .addFunction("IsOneWay", &IsOneWay)
             .addFunction("NumVehiclesAfterDist", &NumVehiclesAfterDist)
             .addFunction("Lane", &Lane)
             .addFunction("Index", &Index)
