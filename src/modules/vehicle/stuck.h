@@ -112,6 +112,7 @@ namespace MM2
                 .addProperty("Rotation", &GetRotation, &SetRotation)
                 .addProperty("Translation", &GetTranslation, &SetTranslation)
                 .addProperty("TimeThresh", &GetTimeThresh, &SetTimeThresh)
+                .addProperty("StuckTime", &GetStuckTime, &SetStuckTime)
                 .addProperty("PosThresh", &GetPosThresh, &SetPosThresh)
                 .addProperty("MoveThresh", &GetMoveThresh, &SetMoveThresh)
 
