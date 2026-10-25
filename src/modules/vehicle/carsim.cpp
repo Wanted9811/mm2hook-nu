@@ -294,5 +294,6 @@ void vehCarSim::BindLua(LuaState L) {
         .addFunction("RestoreImpactParams", &RestoreImpactParams)
         .addFunction("SetResetPos", &SetResetPos)
         .addFunction("GetICS", &GetICS)
+        .addFunction("Reset", &Reset)
     .endClass();
 }
