@@ -209,6 +209,7 @@ void dgPhysManager::CollisionTableEntry::BindLua(LuaState L) {
         .beginClass<dgPhysManager::CollisionTableEntry>("CollisionTableEntry")
         .addPropertyReadOnly("NumCollidables", &GetCollidablesCount)
         .addPropertyReadOnly("Instance", &GetInstance)
+        .addProperty("Flags", &GetFlags, &SetFlags)
         .addFunction("GetCollidable", &GetCollidable)
         .endClass();
 }
