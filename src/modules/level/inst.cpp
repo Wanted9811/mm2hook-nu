@@ -221,14 +221,14 @@ int lvlInstance::GetGeomSetCount()
 Matrix34 lvlInstance::getMatrixLua()
 {
     Matrix34 discard;
-    auto matrix = this->GetMatrix(discard);
+    auto &matrix = this->GetMatrix(discard);
     discard.Set(matrix);
     return discard;
 }
 
 Vector3 lvlInstance::getPositionLua()
 {
-    auto position = this->GetPosition();
+    auto &position = this->GetPosition();
     return Vector3(position);
 }
 
