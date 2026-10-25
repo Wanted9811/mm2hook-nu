@@ -15,7 +15,7 @@ namespace MM2
     {
         ushort Indices[2];
     
-        short getIndex(int i)
+        short GetIndex(int i) const
         {
             if (i < 0 || i >= 2)
                 return -1;
@@ -24,7 +24,7 @@ namespace MM2
         
         static void BindLua(LuaState L) {
             LuaBinding(L).beginClass<phHotEdge>("phHotEdge")
-                .addFunction("GetIndex", &getIndex)
+                .addFunction("GetIndex", &GetIndex)
                 .endClass();
         }
     };
