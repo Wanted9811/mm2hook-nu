@@ -28,6 +28,7 @@ namespace MM2
 			return out;
 		}
 	protected:
+		static hook::Field<0x24, mmWaypointObject**> _waypointObjects;
 		static hook::Field<0x2C, int> _currentGoal;
 		static hook::Field<0x30, int> _waypointCount;
 		static hook::Field<0x3C, int> _lapCount;
@@ -54,7 +55,14 @@ namespace MM2
 		AGE_API int GetHitRoom(int index) const						{ return hook::Thunk<0x435A00>::Call<int>(this, index); }
 		AGE_API float GetCurrentDistance() const					{ return hook::Thunk<0x435A50>::Call<float>(this); }
 
-		int GetWaypointCount() const 
+		mmWaypointObject* GetWaypointObject(int index) const
+		{
+			if (index < 0 || index >= GetWaypointCount())
+				return nullptr;
+			return _waypointObjects.get(this)[index];
+		}
+
+		int GetWaypointCount() const
 		{
 			return _waypointCount.get(this);
 		}
@@ -77,7 +85,7 @@ namespace MM2
 			return min(GetLapCount(), lapCount + 1);
 		}
 
-		int GetLapCount() const 
+		int GetLapCount() const
 		{
 			return _lapCount.get(this);
 		}
@@ -96,6 +104,7 @@ namespace MM2
 				.addFunction("GetStartAngle", &GetStartAngle)
 				.addFunction("GetHitRoom", &GetHitRoom)
 				.addFunction("GetCurrentDistance", &GetCurrentDistance)
+				.addFunction("GetWaypointObject", &GetWaypointObject)
 				.endClass();
 		}
 	};
