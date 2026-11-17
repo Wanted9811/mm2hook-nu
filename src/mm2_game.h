@@ -21,6 +21,7 @@ namespace MM2
         luaBind<mmMirror>(L);
         luaBind<mmWaypoints>(L);
         luaBind<mmWaypointObject>(L);
+        luaBind<mmWaypointInstance>(L);
         luaBind<mmGameHUD>(L);
         luaBind<mmCRHUD>(L);
         luaBind<mmSpeedIndicator>(L);

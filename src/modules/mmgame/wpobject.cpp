@@ -111,6 +111,11 @@ int mmWaypointObject::GetHitIDMask() const
     return HitID;
 }
 
+mmWaypointInstance* mmWaypointObject::GetInstance() const
+{
+    return lvlInstancePtr;
+}
+
 void mmWaypointObject::BindLua(LuaState L)
 {
     LuaBinding(L).beginExtendClass<mmWaypointObject, asNode>("mmWaypointObject")
@@ -120,6 +125,7 @@ void mmWaypointObject::BindLua(LuaState L)
             MM2Lua::MarkForCleanupOnShutdown(object);
             return object;
         })
+        .addPropertyReadOnly("Instance", &GetInstance)
         .addFunction("Activate", &Activate)
         .addFunction("Deactivate", &Deactivate)
         .addFunction("RadiusHit", &radiusHitLua)

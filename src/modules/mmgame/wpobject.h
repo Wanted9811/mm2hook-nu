@@ -63,6 +63,7 @@ namespace MM2
         void Clear();
         bool Cleared() const;
         int GetHitIDMask() const;
+        mmWaypointInstance* GetInstance() const;
 
         static void BindLua(LuaState L);
     };
