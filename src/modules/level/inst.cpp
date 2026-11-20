@@ -620,6 +620,151 @@ void lvlInstance::AddGeoms(const char* basename, int instanceType)
     }
 }
 
+bool lvlInstance::BoundHasOverlapped(lvlInstance* instance, bool flatBoundary)
+{
+    phBound* boundA = this->GetBound(0);
+    phBound* boundB = instance->GetBound(0);
+
+    if (boundA == nullptr || boundB == nullptr)
+        return false;
+
+    if (boundA->GetType() != phBound::BoundType::Geometry &&
+        boundA->GetType() != phBound::BoundType::Box)
+        boundA = this->GetBound(1);
+
+    if (boundB->GetType() != phBound::BoundType::Geometry &&
+        boundB->GetType() != phBound::BoundType::Box)
+        boundB = instance->GetBound(1);
+
+    Matrix34 mtxA = Matrix34::I;
+    Matrix34 matrixA = this->GetMatrix(mtxA);
+
+    Matrix34 mtxB = Matrix34::I;
+    Matrix34 matrixB = instance->GetMatrix(mtxB);
+    matrixB.Inverse();
+
+    Vector3 minB = boundB->GetMin();
+    Vector3 maxB = boundB->GetMax();
+
+    auto polygonalA = reinterpret_cast<phBoundPolygonal*>(boundA);
+
+    // Vertex check
+    for (int i = 0; i < polygonalA->GetPolygonCount(); ++i)
+    {
+        auto poly = polygonalA->GetPolygon(i);
+
+        Vector3 v0 = polygonalA->GetVertex(poly->GetIndex(0));
+        Vector3 v1 = polygonalA->GetVertex(poly->GetIndex(1));
+        Vector3 v2 = polygonalA->GetVertex(poly->GetIndex(2));
+        Vector3 v3 = polygonalA->GetVertex(poly->GetIndex(3));
+
+        // Face center
+        Vector3 center = Vector3::ORIGIN;
+        if (poly->IsQuad())
+        {
+            center = (v0 + v1 + v2 + v3) / 4.0f;
+        }
+        else
+        {
+            center = (v0 + v1 + v2) / 3.0f;
+        }
+
+        // Convert instanceA's local vertex to world space.
+        Vector3 vertexWorld = matrixA.Transform(center);
+
+        // Convert the world space vertex into instanceB's local space.
+        Vector3 vertexPos = matrixB.Transform(vertexWorld);
+
+        if (flatBoundary)
+        {
+            if (vertexPos.X >= minB.X && vertexPos.X <= maxB.X &&
+                vertexPos.Y <= minB.Y && vertexPos.Y <= maxB.Y &&
+                vertexPos.Z >= minB.Z && vertexPos.Z <= maxB.Z)
+            {
+                return true;
+            }
+        }
+        else
+        {
+            if (vertexPos.X >= minB.X && vertexPos.X <= maxB.X &&
+                vertexPos.Y >= minB.Y && vertexPos.Y <= maxB.Y &&
+                vertexPos.Z >= minB.Z && vertexPos.Z <= maxB.Z)
+            {
+                return true;
+            }
+        }
+
+        // Vertex positions
+        Vector3 vertex[4] = { v0, v1, v2, v3 };
+        for (int j = 0; j < 4; j++)
+        {
+            // Convert instanceA's local vertex to world space.
+            Vector3 vertexWorld = matrixA.Transform(vertex[j]);
+
+            // Convert the world space vertex into instanceB's local space.
+            Vector3 vertexPos = matrixB.Transform(vertexWorld);
+
+            if (flatBoundary)
+            {
+                if (vertexPos.X >= minB.X && vertexPos.X <= maxB.X &&
+                    vertexPos.Y <= minB.Y && vertexPos.Y <= maxB.Y &&
+                    vertexPos.Z >= minB.Z && vertexPos.Z <= maxB.Z)
+                {
+                    return true;
+                }
+            }
+            else
+            {
+                if (vertexPos.X >= minB.X && vertexPos.X <= maxB.X &&
+                    vertexPos.Y >= minB.Y && vertexPos.Y <= maxB.Y &&
+                    vertexPos.Z >= minB.Z && vertexPos.Z <= maxB.Z)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+
+    // Edge check
+    for (int i = 0; i < polygonalA->GetEdgeCount(); i++)
+    {
+        auto edge = polygonalA->GetEdge(i);
+
+        Vector3 v0 = polygonalA->GetVertex(edge->GetIndex(0));
+        Vector3 v1 = polygonalA->GetVertex(edge->GetIndex(1));
+
+        // Edge center
+        Vector3 center = (v0 + v1) / 2.0f;
+
+        // Convert instanceA's local vertex to world space.
+        Vector3 vertexWorld = matrixA.Transform(center);
+
+        // Convert the world space vertex into instanceB's local space.
+        Vector3 vertexPos = matrixB.Transform(vertexWorld);
+
+        if (flatBoundary)
+        {
+            if (vertexPos.X >= minB.X && vertexPos.X <= maxB.X &&
+                vertexPos.Y <= minB.Y && vertexPos.Y <= maxB.Y &&
+                vertexPos.Z >= minB.Z && vertexPos.Z <= maxB.Z)
+            {
+                return true;
+            }
+        }
+        else
+        {
+            if (vertexPos.X >= minB.X && vertexPos.X <= maxB.X &&
+                vertexPos.Y >= minB.Y && vertexPos.Y <= maxB.Y &&
+                vertexPos.Z >= minB.Z && vertexPos.Z <= maxB.Z)
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 /*
     lvlInstance virtuals
 */

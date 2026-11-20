@@ -130,6 +130,7 @@ namespace MM2
         float SampleStep;
     private:
         int collideLua(lua_State* L, Vector3 start, Vector3 end);
+        int collideProbeLua(lua_State* L, Vector3 start, Vector3 end, lvlInstance* instance);
         static hook::Type<float> TimeDiscrepancy;
     public:
         static hook::Type<lvlInstance *> PlayerInst;
@@ -174,6 +175,7 @@ namespace MM2
         AGE_API void DeclareMover(lvlInstance* instance, int priority, int flags);
         AGE_API bool TrivialCollideInstances(lvlInstance* instanceA, lvlInstance* instanceB);
         AGE_API bool CollideInstances(lvlInstance* instanceA, lvlInstance* instanceB);
+        AGE_API bool CollideProbe(lvlSegment& segment, lvlIntersection* intersection, lvlInstance* instance);
         AGE_API bool Collide(lvlSegment& segment, lvlIntersection* intersection, int room, lvlInstance* ignoreInstance, int instFlags, int instExcludeFlags = 0x00);
         void ResetTable();
         void Reset();

@@ -130,6 +130,51 @@ AGE_API void vehCar::PreUpdate()
 	}
 }
 
+/*
+    Custom additions
+*/
+
+bool vehCar::BoundHasOverlapped() const
+{
+	bool overlapped = false;
+	auto model = this->GetModel();
+	auto trailer = this->GetTrailer();
+	auto roomInfo = lvlLevel::GetSingleton()->GetRoomInfo(model->GetRoomId());
+	for (lvlInstance* inst = roomInfo->FirstInstance; inst != roomInfo->FirstStaticInstance; inst = inst->GetNext())
+	{
+		// Ignore our car
+		if (inst == model)
+		{
+			auto name = inst->GetName();
+			if (name != NULL)
+			{
+				auto suffix = strrchr(name, '_');
+				if (suffix != NULL && !_strcmpi(suffix, "_body"))
+					continue;
+			}
+		}
+
+		// Ignore our trailer if it's not broken
+		if (trailer != nullptr && inst == trailer->GetInstance() && !trailer->GetJoint()->IsBroken())
+			continue;
+
+		// Ignore invisible and landmark instances
+		if ((inst->GetFlags() & lvlInstance::INST_VISIBLE) == 0 ||
+			(inst->GetFlags() & lvlInstance::INST_LANDMARK) != 0)
+			continue;
+
+		// Ignore wheel collidable instances if the car lands on them
+		if (this->CarSim->OnInstanceGround(inst))
+			continue;
+
+		bool unbrokenBanger = ((inst->GetFlags() & lvlInstance::INST_BANGER) != 0 && (inst->GetFlags() & lvlInstance::INST_ACTIVE) != 0);
+
+		overlapped |= (inst->BoundHasOverlapped(model, unbrokenBanger) || model->BoundHasOverlapped(inst));
+	}
+
+	return overlapped;
+}
+
 void vehCar::BindLua(LuaState L) {
 	LuaBinding(L).beginExtendClass<vehCar, dgPhysEntity>("vehCar")
 		.addFactory([]() {
@@ -163,6 +208,8 @@ void vehCar::BindLua(LuaState L) {
 		
 		.addFunction("GetCollider", &getColliderLua) 
 		.addFunction("SetColliderID", &SetColliderID)
+
+		.addFunction("BoundHasOverlapped", &BoundHasOverlapped)
 			
 	.endClass();
 }

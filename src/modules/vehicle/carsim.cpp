@@ -247,6 +247,43 @@ AGE_API void vehCarSim::FileIO(datParser &parser)     { hook::Thunk<0x4CCC70>::C
 AGE_API char* vehCarSim::GetClassName()               { return hook::Thunk<0x4CCF10>::Call<char*>(this); }
 AGE_API char const* vehCarSim::GetDirName()           { return hook::Thunk<0x4CBAF0>::Call<char const*>(this); }
 
+/*
+    Custom additions
+*/
+
+bool vehCarSim::OnInstanceGround(lvlInstance* instance)
+{
+    if ((instance->GetFlags() & lvlInstance::INST_WHEELCOLLISION) == 0)
+        return false;
+
+    for (int i = 0; i < 4; ++i)
+    {
+        vehWheel* wheel = this->GetWheel(i);
+        if (!wheel->IsGrounded())
+            continue;
+
+        Vector3 wheelPosition = wheel->GetPosition();
+        float wheelRadius = wheel->GetRadius();
+
+        Vector3 startPosition = wheelPosition + (Vector3::YAXIS * 0.1f);
+        Vector3 endPosition = wheelPosition - (Vector3::YAXIS * (wheelRadius + 0.25f));
+
+        lvlSegment segment;
+        segment.Set(startPosition, endPosition, 0, nullptr);
+
+        lvlIntersection isect;
+        isect.IntersectionPoint.NormalizedDistance = 2.0f;
+        isect.Poly = nullptr;
+
+        if ((*dgPhysManager::Instance)->CollideProbe(segment, &isect, instance))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void vehCarSim::BindLua(LuaState L) {
     LuaBinding(L).beginExtendClass<vehCarSim, asNode>("vehCarSim")
         .addPropertyReadOnly("Drivetrain", &GetDrivetrain)
@@ -289,6 +326,7 @@ void vehCarSim::BindLua(LuaState L) {
         .addFunction("Init", &Init)
         .addFunction("BottomedOut", &BottomedOut)
         .addFunction("OnGround", &OnGround)
+        .addFunction("OnInstanceGround", &OnInstanceGround)
         .addFunction("ReconfigureDrivetrain", &ReconfigureDrivetrain)
         .addFunction("SetHackedImpactParams", &SetHackedImpactParams)
         .addFunction("RestoreImpactParams", &RestoreImpactParams)

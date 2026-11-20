@@ -109,6 +109,12 @@ namespace MM2
         AGE_API void Update() override;
         AGE_API void PreUpdate() override;
 
+        /*
+            Custom additions
+        */
+
+        bool BoundHasOverlapped() const;
+
         static void BindLua(LuaState L);
     };
 

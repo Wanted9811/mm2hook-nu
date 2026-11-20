@@ -148,6 +148,7 @@ namespace MM2
         int GetGeomCount(const char* geomGroup) const;
         void AddGeoms(const char* basename, int instanceType = 0);
         void AddGeometry(const char* basename, const char* geomName);
+        bool BoundHasOverlapped(lvlInstance* instance, bool flatBoundary = false);
 
         /*
             lvlInstance virtuals

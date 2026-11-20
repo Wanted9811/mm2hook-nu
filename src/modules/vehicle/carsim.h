@@ -147,6 +147,12 @@ namespace MM2
         AGE_API char* GetClassName() override;
         AGE_API char const* GetDirName() override;
 
+        /*
+            Custom additions
+        */
+
+        bool OnInstanceGround(lvlInstance* instance);
+
         static void BindLua(LuaState L);
     };
 

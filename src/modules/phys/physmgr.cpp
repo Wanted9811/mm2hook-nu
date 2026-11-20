@@ -253,7 +253,29 @@ int dgPhysManager::collideLua(lua_State* L, Vector3 start, Vector3 end)
     }
     return 1;
 }
-    
+
+int dgPhysManager::collideProbeLua(lua_State* L, Vector3 start, Vector3 end, lvlInstance* instance)
+{
+    lvlSegment segment;
+    segment.Set(start, end, 0, nullptr);
+
+    lvlIntersection isect;
+    isect.IntersectionPoint.NormalizedDistance = 2.0f;
+    isect.Poly = nullptr;
+
+    bool collided = dgPhysManager::CollideProbe(segment, &isect, instance);
+    if (collided)
+    {
+        auto luaResult = LuaRaycastResult(segment, isect);
+        LuaState(L).push(luaResult);
+    }
+    else
+    {
+        LuaState(L).push(nullptr);
+    }
+    return 1;
+}
+
 PhysicsStats dgPhysManager::GetStats()
 {
     // make stats struct
@@ -629,6 +651,11 @@ AGE_API bool MM2::dgPhysManager::CollideInstances(lvlInstance* instanceA, lvlIns
     return hook::Thunk<0x469620>::Call<bool>(this, instanceA, instanceB);
 }
 
+AGE_API bool MM2::dgPhysManager::CollideProbe(lvlSegment& segment, lvlIntersection* intersection, lvlInstance* instance)
+{
+    return hook::Thunk<0x469110>::Call<bool>(this, &segment, intersection, instance);
+}
+
 AGE_API bool MM2::dgPhysManager::Collide(lvlSegment& segment, lvlIntersection* intersection, int room, lvlInstance* ignoreInstance, int instFlags, int instExcludeFlags)
 {
     physTotalProbes++;
@@ -899,6 +926,7 @@ void dgPhysManager::BindLua(LuaState L) {
 
         //functions
         .addFunction("Collide", &collideLua)
+        .addFunction("CollideProbe", &collideProbeLua)
         .addFunction("IgnoreMover", &IgnoreMover)
         .addFunction("DeclareMover", &DeclareMover)
 
