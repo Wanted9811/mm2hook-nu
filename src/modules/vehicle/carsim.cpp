@@ -284,6 +284,30 @@ bool vehCarSim::OnInstanceGround(lvlInstance* instance)
     return false;
 }
 
+bool vehCarSim::DriveWheelsOnGround()
+{
+    auto whl0 = this->GetWheel(0);
+    auto whl1 = this->GetWheel(1);
+    auto whl2 = this->GetWheel(2);
+    auto whl3 = this->GetWheel(3);
+
+    int drivetrainType = this->GetDrivetrainType();
+    if (drivetrainType == 0) // RWD
+    {
+        return whl2->IsGrounded() || whl3->IsGrounded();
+    }
+    if (drivetrainType == 1) // FWD
+    {
+        return whl0->IsGrounded() || whl1->IsGrounded();
+    }
+    if (drivetrainType == 2) // 4WD
+    {
+        return whl0->IsGrounded() || whl1->IsGrounded() || whl2->IsGrounded() || whl3->IsGrounded();
+    }
+
+    return false;
+}
+
 void vehCarSim::BindLua(LuaState L) {
     LuaBinding(L).beginExtendClass<vehCarSim, asNode>("vehCarSim")
         .addPropertyReadOnly("Drivetrain", &GetDrivetrain)
@@ -311,7 +335,7 @@ void vehCarSim::BindLua(LuaState L) {
         .addProperty("BoundFriction", &GetBoundFriction, &SetBoundFriction)
         .addProperty("BoundElasticity", &GetBoundElasticity, &SetBoundElasticity)
         .addProperty("DrivetrainType", &GetDrivetrainType, &SetDrivetrainType)
-                
+
         .addProperty("ResetRotation", &GetResetRotation, &SetResetRotation)
         .addProperty("ResetPosition", &GetResetPos, &SetResetPos)
 
@@ -319,14 +343,15 @@ void vehCarSim::BindLua(LuaState L) {
         .addProperty("Brake", &GetBrake, &SetBrake)
         .addProperty("Handbrake", &GetHandbrake, &SetHandbrake)
         .addProperty("Throttle", &GetThrottle, &SetThrottle)
-        .addProperty("CollisionState", &GetCollisionState , &SetCollisionState)
+        .addProperty("CollisionState", &GetCollisionState, &SetCollisionState)
 
         .addFunction("GetWheel", &GetWheel)
-                
+
         .addFunction("Init", &Init)
         .addFunction("BottomedOut", &BottomedOut)
         .addFunction("OnGround", &OnGround)
         .addFunction("OnInstanceGround", &OnInstanceGround)
+        .addFunction("DriveWheelsOnGround", &DriveWheelsOnGround)
         .addFunction("ReconfigureDrivetrain", &ReconfigureDrivetrain)
         .addFunction("SetHackedImpactParams", &SetHackedImpactParams)
         .addFunction("RestoreImpactParams", &RestoreImpactParams)

@@ -152,6 +152,7 @@ namespace MM2
         */
 
         bool OnInstanceGround(lvlInstance* instance);
+        bool DriveWheelsOnGround();
 
         static void BindLua(LuaState L);
     };
