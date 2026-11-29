@@ -248,6 +248,9 @@ namespace MM2
         BOOL PositionToAIMapComp(const Vector3& position, short* outId, short* outType, short* outRoom, short wantedRoadId);
         void CalcRoute(const Matrix34& srcMatrix, const Vector3& destPosition, const Vector3& unused, short* outIntersectionIds,
                        short* outIntersectionCount, short sourceRoom, short destRoom, bool shortestPath);
+        AGE_API int FindAmbAppRoad(int pathId);
+        AGE_API int FindPedAppRoad(int pathId);
+        AGE_API int GoodRoadForCopStartPos(int pathId);
 
         static void BindLua(LuaState L);
     };

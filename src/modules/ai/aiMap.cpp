@@ -226,6 +226,9 @@ namespace MM2
     void aiMap::CalcRoute(const Matrix34& srcMatrix, const Vector3& destPosition, const Vector3& unused, short* outIntersectionIds,
         short* outIntersectionCount, short sourceRoom, short destRoom, bool shortestPath)
                                                                 { hook::Thunk<0x53A7A0>::Call<void>(this, &srcMatrix, &destPosition, &unused, outIntersectionIds, outIntersectionCount, sourceRoom, destRoom, shortestPath); }
+    AGE_API int aiMap::FindAmbAppRoad(int pathId)               { return hook::Thunk<0x537F30>::Call<int>(this, pathId); }
+    AGE_API int aiMap::FindPedAppRoad(int pathId)               { return hook::Thunk<0x537F60>::Call<int>(this, pathId); }
+    AGE_API int aiMap::GoodRoadForCopStartPos(int pathId)       { return hook::Thunk<0x53A760>::Call<int>(this, pathId); }
 
     void aiMap::BindLua(LuaState L) {
         LuaBinding(L).beginExtendClass<aiMap, asNode>("aiMap")
@@ -250,6 +253,9 @@ namespace MM2
             .addFunction("AdjustAmbients", &AdjustAmbients)
             .addFunction("AdjustPedestrians", &AdjustPedestrians)
             .addFunction("DetRdSegBetweenInts", &detRdSegBetweenIntsLua)
+            .addFunction("FindAmbAppRoad", &FindAmbAppRoad)
+            .addFunction("FindPedAppRoad", &FindPedAppRoad)
+            .addFunction("GoodRoadForCopStartPos", &GoodRoadForCopStartPos)
             .addPropertyReadOnly("CityData", &GetCityData)
             .addPropertyReadOnly("RaceData", &GetRaceData)
             .addPropertyReadOnly("PoliceForce", &GetPoliceForce)

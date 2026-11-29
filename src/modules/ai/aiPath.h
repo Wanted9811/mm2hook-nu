@@ -35,7 +35,7 @@ namespace MM2
 		Matrix34** sharpTurns;
 		int field_2C;
 		aiPath* nextAmbientPath;
-		int field_34;
+        aiPath* nextPedestrianPath;
 		short lNumLanes;
 		short lNumCableCars;
 		short lNumSubways;
