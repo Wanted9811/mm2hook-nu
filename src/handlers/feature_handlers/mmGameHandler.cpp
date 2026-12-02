@@ -43,64 +43,45 @@ void mmGameHandler::UpdateSteeringBrakes(void) {
     auto player = game->GetPlayer();
     auto car = player->GetCar();
     auto carsim = car->GetCarSim();
-    
-    
+    auto engine = carsim->GetEngine();
     auto transmission = carsim->GetTransmission();
-    int currentGear = transmission->GetGear();
+    auto replayman = *mmReplayManager::Instance;
+    auto input = *GameInputPtr;
 
-    auto replayman = mmReplayManager::Instance;
-    auto input = GameInputPtr;
-
-    int *vehCarPtr = *getPtr<int*>(player, 0x284);
-    
-    //int *pedalsSwapped = getPtr<int>(gameInputPtr, 0x1D4); // swaps throttle and brake inputs if true
-
-    float throttleLimit = *getPtr<float>(this, 0x40C);
-    float v2 = *getPtr<float>(this, 0x68);
-    float v3 = *getPtr<float>(this, 0x6C);
-    float speedMPH = carsim->GetSpeedMPH();
+    float curDamage = car->GetCarDamage()->GetCurDamage();
+    float maxDamage = car->GetCarDamage()->GetMaxDamage();
+    float autoRevBrake = game->GetAutoReverseBrake();
+    float autoRevSpeed = game->GetAutoReverseSpeed();
+    float speed = carsim->GetSpeedMPH();
     float brakes = replayman->GetBrakes();
     float throttle = replayman->GetThrottle();
     float steering = replayman->GetSteering();
     float handbrakes = replayman->GetHandBrakes();
 
+    // Set inputs
     carsim->SetBrake(brakes);
     carsim->SetHandbrake(handbrakes);
     player->SetSteering(steering);
+    engine->SetThrottleInput(throttle);
 
-    auto engine = carsim->GetEngine();
-    if (currentGear >= 2)
-        engine->SetThrottleInput(min(throttle, throttleLimit));
-    else
-        engine->SetThrottleInput(throttle);
+    // Handle auto reverse
+    bool pedalsSwapped = input->PedalsSwapped();
+    if (input->AutoReverseEnabled() &&
+        transmission->IsAuto() &&
+        speed < autoRevSpeed &&
+        brakes > autoRevBrake &&
+        throttle < 0.1f)
+    {
+        input->SwapBrakeAndThrottleInput(!pedalsSwapped);
 
-    // handle auto reverse
-    if (transmission->IsAuto() && input->AutoReverseEnabled()) {
-        if (currentGear > 0) {
-            if (speedMPH <= v3 && brakes >= v2 && throttle <= 0.1f) {
-                input->SwapBrakeAndThrottleInput(true);
-                transmission->SetReverse();
-            }
-        }
-        else if (currentGear == 0 && input->PedalsSwapped()) {
-            if (speedMPH <= v3 && brakes >= v2 && throttle <= 0.1f) {
-                input->SwapBrakeAndThrottleInput(false);
-                transmission->SetForward();
-            }
-        }
-        else if (currentGear == 0 && !input->PedalsSwapped()) {
-            if (speedMPH <= v3 && brakes >= v2 && throttle <= 0.1f) {
-                input->SwapBrakeAndThrottleInput(true);
-            }
-        }
-        
-        // reset throttle and brake inputs when the vehicle is destroyed
-        auto curDamage = car->GetCarDamage()->GetCurDamage();
-        auto maxDamage = car->GetCarDamage()->GetMaxDamage();
-
-        if (curDamage >= maxDamage && input->PedalsSwapped()) {
-            input->SwapBrakeAndThrottleInput(false);
-        }
+        if (pedalsSwapped)
+            transmission->SetForward();
+        else
+            transmission->SetReverse();
+    }
+    if (pedalsSwapped && transmission->GetGear() >= 2)
+    {
+        input->SwapBrakeAndThrottleInput(!pedalsSwapped);
     }
 }
 

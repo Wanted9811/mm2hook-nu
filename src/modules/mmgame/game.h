@@ -33,6 +33,8 @@ namespace MM2
             return Vector4(pos.X, pos.Y, pos.Z, rot);
         }
     protected:
+        static hook::Field<0x68, float> _autoReverseBrake;
+        static hook::Field<0x6C, float> _autoReverseSpeed;
         static hook::Field<0x48, mmPlayer *> _player;
         static hook::Field<0x8C, AudSoundBase*> _gameSounds;
         static hook::Field<0x98, mmRaceData*> _raceData;
@@ -107,6 +109,16 @@ namespace MM2
         bool IsAILoaded() const
         {
             return _aimapLoaded.get(this);
+        }
+
+        float GetAutoReverseBrake() const
+        {
+            return _autoReverseBrake.get(this);
+        }
+
+        float GetAutoReverseSpeed() const
+        {
+            return _autoReverseSpeed.get(this);
         }
 
         AGE_API void RespawnXYZ(Vector3& pos, float& rot, bool disallowHighwaySpawning, bool disallowAlleySpawning, bool useNetIdForSeed)
